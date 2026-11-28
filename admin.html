@@ -98,22 +98,29 @@
   <!-- پنل -->
   <div id="panel" hidden>
     <section class="card">
-      <h2>تنظیمات نوبت‌دهی (منشی)</h2>
+      <h2>ساعات خالی (تنظیم منشی)</h2>
       <p class="hint" id="bookingState"></p>
       <div class="three-col">
         <div>
-          <label for="setDuration">مدت هر نوبت (دقیقه)</label>
-          <input id="setDuration" type="number" min="1" step="1" inputmode="numeric" placeholder="عدد مثبت، مثلاً ۳۰">
+          <label for="slotDate">تاریخ</label>
+          <input id="slotDate" type="date">
         </div>
         <div>
-          <label for="setWindow">بازه رزرو (روز آینده)</label>
-          <input id="setWindow" type="number" min="1" step="1" inputmode="numeric" placeholder="عدد مثبت، مثلاً ۷">
+          <label for="slotTime">ساعت</label>
+          <input id="slotTime" type="time">
         </div>
         <div>
-          <label for="setStep">گام شروع نوبت (دقیقه)</label>
-          <input id="setStep" type="number" min="1" step="1" inputmode="numeric" placeholder="عدد مثبت، مثلاً ۱۵">
+          <label for="slotCapacity">تعداد جا</label>
+          <input id="slotCapacity" type="number" min="1" step="1" inputmode="numeric" placeholder="مثلاً ۳">
         </div>
       </div>
+      <button class="btn block" id="addSlotBtn" type="button">افزودن این ساعت</button>
+      <h2 style="margin-top:18px">ساعت‌های تعریف‌شده</h2>
+      <div id="slotsList"><p class="hint">موردی نیست.</p></div>
+    </section>
+
+    <section class="card">
+      <h2>تنظیمات نوبت‌دهی (منشی)</h2>
       <div class="two-col">
         <div>
           <label for="setStart">شروع کار</label>
@@ -124,7 +131,7 @@
           <input id="setEnd" type="time">
         </div>
       </div>
-      <p class="hint">روزهای کاری: شنبه تا چهارشنبه. پنجشنبه و جمعه تعطیل است. تا وقتی مدت هر نوبت، بازه‌ی رزرو و گام شروع نوبت تنظیم نشود، رزرو بیمار باز نمی‌شود. هیچ مقدار پیش‌فرضی از قبل گذاشته نشده است.</p>
+      <p class="hint">روزهای کاری: شنبه تا چهارشنبه. پنجشنبه و جمعه تعطیل است. بیمار فقط ساعت‌هایی را می‌بیند که در بخش «ساعات خالی» تعریف شده‌اند.</p>
       <button class="btn block" id="saveSettingsBtn" type="button">ذخیره تنظیمات</button>
 
       <div id="demoPassBox">
@@ -194,12 +201,14 @@ var API_URL = (CFG.APPS_SCRIPT_URL || "").trim();
 var DEMO = !API_URL;
 var LS_APPT = "physio_demo_appointments";
 var LS_BLOCKED = "physio_demo_blocked";
+var LS_SLOTS = "physio_demo_slots";
 var LS_SETTINGS = "physio_demo_settings";
 var LS_DEMO_PASS = "physio_demo_admin_password";
 
 var adminPassword = "";
 var appointments = [];
 var blocked = [];
+var slots = [];
 var settings = loadSettings();
 var currentFilter = "pending";
 
@@ -249,9 +258,9 @@ function loadSettings(){
   return def;
 }
 function bookingOpen(){
-  return positiveNum(settings.durationMinutes) !== null &&
-         positiveNum(settings.windowDays) !== null &&
-         positiveNum(settings.startStepMinutes) !== null;
+  var today = new Date();
+  var iso = today.getFullYear() + "-" + pad2(today.getMonth()+1) + "-" + pad2(today.getDate());
+  return slots.some(function(s){ return s.date >= iso; });
 }
 function demoLoad(key){ try { return JSON.parse(localStorage.getItem(key) || "[]"); } catch(e){ return []; } }
 function demoSave(key, val){ localStorage.setItem(key, JSON.stringify(val)); }
@@ -317,11 +326,19 @@ function enterPanel(){
 function applyServerData(res){
   appointments = res.appointments || [];
   blocked = res.blocked || [];
+  slots = res.slots || slots;
   if (res.settings) settings = Object.assign({}, settings, res.settings);
 }
 function loadDemoData(){
   appointments = demoLoad(LS_APPT);
   blocked = demoLoad(LS_BLOCKED);
+  slots = demoLoad(LS_SLOTS).map(function(s){
+    var booked = 0;
+    appointments.forEach(function(a){
+      if (a.date === s.date && (a.startTime || a.time) === s.time && (a.status === "در انتظار تأیید" || a.status === "تأییدشده")) booked++;
+    });
+    return { date: s.date, time: s.time, capacity: s.capacity || 1, booked: booked, remaining: Math.max(0, (s.capacity || 1) - booked) };
+  });
   settings = loadSettings();
 }
 
@@ -481,30 +498,17 @@ function removeBlock(item){
 function fillSettingsForm(){
   $("setStart").value = settings.workStart || "16:00";
   $("setEnd").value = settings.workEnd || "21:00";
-  $("setDuration").value = (positiveNum(settings.durationMinutes) === null ? "" : settings.durationMinutes);
-  $("setWindow").value = (positiveNum(settings.windowDays) === null ? "" : settings.windowDays);
-  $("setStep").value = (positiveNum(settings.startStepMinutes) === null ? "" : settings.startStepMinutes);
   $("bookingState").textContent = bookingOpen()
-    ? "رزرو بیمار باز است: مدت هر نوبت " + toFaDigits(settings.durationMinutes) + " دقیقه، بازه‌ی رزرو " + toFaDigits(settings.windowDays) + " روز، گام شروع " + toFaDigits(settings.startStepMinutes) + " دقیقه."
-    : "رزرو بیمار هنوز باز نشده است؛ هر سه عدد «مدت هر نوبت»، «بازه رزرو» و «گام شروع نوبت» را تنظیم و ذخیره کنید.";
+    ? "رزرو بیمار باز است؛ بیمار فقط ساعت‌های تعریف‌شده در بخش «ساعات خالی» را می‌بیند."
+    : "رزرو بیمار هنوز باز نشده است؛ در بخش «ساعات خالی» برای هر روز ساعت و تعداد جا تعریف کنید.";
 }
 $("saveSettingsBtn").addEventListener("click", function(){
-  var duration = positiveNum($("setDuration").value);
-  var windowDays = positiveNum($("setWindow").value);
-  var step = positiveNum($("setStep").value);
   var next = {
     workStart: $("setStart").value || "16:00",
     workEnd: $("setEnd").value || "21:00",
-    durationMinutes: duration,
-    windowDays: windowDays,
-    startStepMinutes: step,
     workDays: settings.workDays || [6,0,1,2,3]
   };
   if (next.workEnd <= next.workStart){ showMsg("ساعت پایان باید بعد از ساعت شروع باشد.", "err"); return; }
-  if (duration === null || windowDays === null || step === null){
-    showMsg("هر سه عدد مدت هر نوبت، بازه رزرو و گام شروع نوبت باید عدد مثبت باشد.", "err");
-    return;
-  }
   if (DEMO){
     settings = next;
     localStorage.setItem(LS_SETTINGS, JSON.stringify(next));
@@ -520,6 +524,63 @@ $("saveSettingsBtn").addEventListener("click", function(){
   }).catch(function(){ showMsg("خطا در ارتباط با سرور.", "err"); });
 });
 
+// ---------- ساعت‌های خالی ----------
+function renderSlots(){
+  var box = $("slotsList");
+  if (!slots.length){ box.innerHTML = "<p class='hint'>موردی نیست.</p>"; return; }
+  box.innerHTML = "";
+  slots.slice().sort(function(x,y){ return (x.date + x.time).localeCompare(y.date + y.time); }).forEach(function(s){
+    var d = parseIso(s.date);
+    var div = document.createElement("div");
+    div.className = "appt";
+    div.innerHTML = "<p><b>" + esc(jalaliLabel(d)) + "</b> — ساعت " + esc(toFaDigits(s.time)) +
+      " | ظرفیت: " + esc(toFaDigits(s.capacity)) + " | رزروشده: " + esc(toFaDigits(s.booked || 0)) +
+      " | خالی: " + esc(toFaDigits(s.remaining)) + "</p>";
+    var del = document.createElement("button");
+    del.type = "button"; del.className = "btn secondary small"; del.textContent = "حذف این ساعت";
+    del.addEventListener("click", function(){ deleteSlot(s); });
+    div.appendChild(del);
+    box.appendChild(div);
+  });
+}
+$("addSlotBtn").addEventListener("click", function(){
+  var date = $("slotDate").value, time = $("slotTime").value;
+  var capacity = parseInt(toEnDigits($("slotCapacity").value || ""), 10);
+  if (!date || !time || isNaN(capacity) || capacity < 1){ showMsg("تاریخ، ساعت و تعداد جا (عدد مثبت) وارد کنید.", "err"); return; }
+  if (DEMO){
+    var raw = demoLoad(LS_SLOTS);
+    var found = false;
+    raw.forEach(function(s){ if (s.date === date && s.time === time){ s.capacity = capacity; found = true; } });
+    if (!found) raw.push({ date: date, time: time, capacity: capacity });
+    demoSave(LS_SLOTS, raw);
+    loadDemoData(); renderSlots(); fillSettingsForm();
+    showMsg("ساعت اضافه شد.", "ok");
+    return;
+  }
+  apiCall({ action: "adminAddSlot", password: adminPassword, date: date, time: time, capacity: capacity }).then(function(res){
+    if (!res || !res.ok){ showMsg((res && res.error) || "انجام نشد.", "err"); return; }
+    slots = res.slots || slots;
+    renderSlots(); fillSettingsForm();
+    showMsg("ساعت اضافه شد.", "ok");
+  }).catch(function(){ showMsg("خطا در ارتباط با سرور.", "err"); });
+});
+function deleteSlot(item){
+  if (!window.confirm("این ساعت حذف شود؟")) return;
+  if (DEMO){
+    var raw = demoLoad(LS_SLOTS).filter(function(s){ return !(s.date === item.date && s.time === item.time); });
+    demoSave(LS_SLOTS, raw);
+    loadDemoData(); renderSlots(); fillSettingsForm();
+    showMsg("ساعت حذف شد.", "ok");
+    return;
+  }
+  apiCall({ action: "adminDeleteSlot", password: adminPassword, date: item.date, time: item.time }).then(function(res){
+    if (!res || !res.ok){ showMsg((res && res.error) || "انجام نشد.", "err"); return; }
+    slots = res.slots || slots;
+    renderSlots(); fillSettingsForm();
+    showMsg("ساعت حذف شد.", "ok");
+  }).catch(function(){ showMsg("خطا در ارتباط با سرور.", "err"); });
+}
+
 $("changePassBtn").addEventListener("click", function(){
   var np = $("newPass").value;
   if (!DEMO){ showMsg("در حالت واقعی رمز از Script Properties تغییر می‌کند.", "info"); return; }
@@ -530,7 +591,7 @@ $("changePassBtn").addEventListener("click", function(){
   showMsg("رمز نمایشی عوض شد.", "ok");
 });
 
-function renderAll(){ renderAppointments(); renderBlocked(); }
+function renderAll(){ renderAppointments(); renderBlocked(); renderSlots(); }
 
 // ---------- شروع ----------
 $("centerName").textContent = CFG.CENTER_NAME || "فیزیوتراپی بهار";
@@ -543,6 +604,7 @@ if (DEMO){
 }
 var today = new Date();
 $("blockDate").value = today.getFullYear() + "-" + pad2(today.getMonth()+1) + "-" + pad2(today.getDate());
+$("slotDate").value = $("blockDate").value;
 })();
 </script>
 </body>

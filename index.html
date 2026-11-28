@@ -136,7 +136,7 @@
   </div>
   <div id="closedBanner" class="banner closed" hidden>
     <b>رزرو آنلاین هنوز باز نشده است.</b>
-    مدت هر نوبت، بازه‌ی رزرو و گام شروع نوبت باید ابتدا توسط منشی در پنل مدیریت تنظیم شود؛ پس از آن نوبت‌دهی فعال می‌شود. برای نوبت‌گیری می‌توانید با مرکز تماس بگیرید.
+    ساعت‌های خالی باید ابتدا توسط منشی در پنل مدیریت تعریف شود؛ پس از آن نوبت‌دهی فعال می‌شود. برای نوبت‌گیری می‌توانید با مرکز تماس بگیرید.
   </div>
   <div id="globalMsg" class="banner" hidden></div>
 
@@ -234,9 +234,11 @@ var API_URL = (CFG.APPS_SCRIPT_URL || "").trim();
 var DEMO = !API_URL;
 var LS_APPT = "physio_demo_appointments";
 var LS_BLOCKED = "physio_demo_blocked";
+var LS_SLOTS = "physio_demo_slots";
 var LS_SETTINGS = "physio_demo_settings";
 
 var settings = loadSettings();
+var serverBookingOpen = false;
 var selectedDate = null; // ISO yyyy-mm-dd
 var selectedStart = null; // HH:MM
 var selectedEnd = null; // HH:MM
@@ -323,9 +325,11 @@ function loadSettings(){
   return def;
 }
 function bookingOpen(){
-  return positiveNum(settings.durationMinutes) !== null &&
-         positiveNum(settings.windowDays) !== null &&
-         positiveNum(settings.startStepMinutes) !== null;
+  if (DEMO){
+    var today = isoOf(new Date());
+    return demoLoad(LS_SLOTS).some(function(s){ return s.date >= today; });
+  }
+  return serverBookingOpen;
 }
 function currentDuration(){ return positiveNum(settings.durationMinutes); }
 function demoLoad(key){
@@ -334,28 +338,33 @@ function demoLoad(key){
 function demoSave(key, val){ localStorage.setItem(key, JSON.stringify(val)); }
 function isWorkDay(dateObj){ return (settings.workDays || [6,0,1,2,3]).indexOf(dateObj.getDay()) !== -1; }
 
-// ساعت‌های شروع ممکن، با بررسی هم‌پوشانی بازه‌ای
-function demoStartsForDate(iso){
-  var duration = currentDuration();
-  var step = positiveNum(settings.startStepMinutes);
-  var out = [];
-  if (duration === null || step === null) return out;
+// ساعت‌های خالی تعریف‌شده توسط منشی (حالت نمایشی)
+function demoSlotsForDate(iso){
   var appts = demoLoad(LS_APPT), blocked = demoLoad(LS_BLOCKED);
-  var busy = [];
-  appts.forEach(function(a){
-    if (a.date === iso && (a.status === "در انتظار تأیید" || a.status === "تأییدشده")){
-      busy.push({ start: timeToMin(a.startTime || a.time), end: timeToMin(a.endTime || a.time) });
-    }
+  return demoLoad(LS_SLOTS)
+    .filter(function(s){
+      if (s.date !== iso) return false;
+      var t = timeToMin(s.time);
+      return !blocked.some(function(b){ return b.date === iso && t >= timeToMin(b.start) && t < timeToMin(b.end); });
+    })
+    .sort(function(a, b){ return a.time.localeCompare(b.time); })
+    .map(function(s){
+      var booked = 0;
+      appts.forEach(function(a){
+        if (a.date === iso && (a.startTime || a.time) === s.time && (a.status === "در انتظار تأیید" || a.status === "تأییدشده")) booked++;
+      });
+      var remaining = Math.max(0, (s.capacity || 1) - booked);
+      return { start: s.time, end: s.time, capacity: s.capacity || 1, booked: booked, remaining: remaining, available: remaining > 0 };
+    });
+}
+function demoSlotDates(){
+  var today = isoOf(new Date()), seen = {}, out = [];
+  demoLoad(LS_SLOTS).forEach(function(s){
+    if (s.date < today || seen[s.date]) return;
+    var has = demoSlotsForDate(s.date).some(function(x){ return x.available; });
+    if (has){ seen[s.date] = true; out.push(s.date); }
   });
-  blocked.forEach(function(b){
-    if (b.date === iso) busy.push({ start: timeToMin(b.start), end: timeToMin(b.end) });
-  });
-  var workStart = timeToMin(settings.workStart), workEnd = timeToMin(settings.workEnd);
-  for (var t = workStart; t + duration <= workEnd; t += step){
-    var free = !busy.some(function(b){ return overlaps(t, t + duration, b.start, b.end); });
-    out.push({ start: minToTime(t), end: minToTime(t + duration), available: free });
-  }
-  return out;
+  return out.sort();
 }
 function makeTrackingCode(){
   var chars = "ABCDEFGHJKMNPQRSTUVWXYZ236789", out = "BH-";
@@ -435,54 +444,52 @@ function showMsg(text, kind){
 }
 
 function updateDurationBox(){
-  var box = $("durationBox");
-  var dur = currentDuration();
-  if (!bookingOpen() || dur === null){ box.hidden = true; return; }
-  var txt = "مدت هر نوبت: " + toFaDigits(dur) + " دقیقه";
-  if (selectedStart && selectedEnd) txt += " — نوبت شما از " + toFaDigits(selectedStart) + " تا " + toFaDigits(selectedEnd);
-  box.textContent = txt;
-  box.hidden = false;
+  $("durationBox").hidden = true;
 }
 
 // ---------- روزهای قابل رزرو ----------
+function renderDayButtons(dates){
+  var box = $("daysBox"); box.innerHTML = "";
+  if (!dates.length){
+    box.innerHTML = "<p class='hint'>فعلاً روزی برای رزرو باز نیست.</p>";
+    return;
+  }
+  dates.forEach(function(iso){
+    var d = parseIso(iso);
+    var btn = document.createElement("button");
+    btn.type = "button"; btn.className = "day-btn";
+    btn.innerHTML = esc(FA_WEEKDAYS[d.getDay()]) + "<small>" + esc(jalaliShort(d)) + "</small>";
+    btn.addEventListener("click", function(){
+      selectedDate = iso; selectedStart = null; selectedEnd = null;
+      Array.prototype.forEach.call(box.children, function(c){ c.classList.remove("selected"); });
+      btn.classList.add("selected");
+      $("errDate").style.display = "none";
+      loadSlots(iso);
+    });
+    box.appendChild(btn);
+  });
+}
 function renderDays(){
   if (!bookingOpen()){ applyBookingOpenState(); return; }
-  var box = $("daysBox"); box.innerHTML = "";
-  var today = new Date(); today.setHours(0,0,0,0);
-  var windowDays = positiveNum(settings.windowDays);
-  for (var i = 0; i < windowDays; i++){
-    (function(offset){
-      var d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + offset);
-      var iso = isoOf(d);
-      var btn = document.createElement("button");
-      btn.type = "button"; btn.className = "day-btn";
-      btn.innerHTML = esc(FA_WEEKDAYS[d.getDay()]) + "<small>" + esc(jalaliShort(d)) + "</small>";
-      if (!isWorkDay(d)){
-        btn.disabled = true;
-        btn.innerHTML += "<small>تعطیل</small>";
-      } else {
-        btn.addEventListener("click", function(){
-          selectedDate = iso; selectedStart = null; selectedEnd = null;
-          Array.prototype.forEach.call(box.children, function(c){ c.classList.remove("selected"); });
-          btn.classList.add("selected");
-          $("errDate").style.display = "none";
-          updateDurationBox();
-          loadSlots(iso);
-        });
-      }
-      box.appendChild(btn);
-    })(i);
-  }
+  if (DEMO){ renderDayButtons(demoSlotDates()); return; }
+  apiCall({ action: "slotDates" }).then(function(res){
+    if (res && res.settings) settings = Object.assign({}, settings, res.settings);
+    if (res && typeof res.bookingOpen === "boolean") serverBookingOpen = res.bookingOpen;
+    if (!bookingOpen()){ applyBookingOpenState(); return; }
+    renderDayButtons((res && res.dates) || []);
+  }).catch(function(){
+    $("daysBox").innerHTML = "<p class='hint'>خطا در ارتباط با سرور. لطفاً دوباره تلاش کنید.</p>";
+  });
 }
 
 function renderSlots(slots){
   var box = $("slotsBox"); box.innerHTML = "";
-  if (!slots.length){ box.innerHTML = "<p class='hint'>برای این روز ساعت شروعی در ساعات کاری جا نمی‌شود.</p>"; return; }
+  if (!slots.length){ box.innerHTML = "<p class='hint'>برای این روز ساعتی باز نیست.</p>"; return; }
   var anyFree = false;
   slots.forEach(function(s){
     var btn = document.createElement("button");
     btn.type = "button"; btn.className = "slot-btn";
-    btn.textContent = toFaDigits(s.start) + " تا " + toFaDigits(s.end);
+    btn.textContent = toFaDigits(s.start) + (s.available ? " — " + toFaDigits(s.remaining) + " جا خالی" : " — تکمیل");
     if (!s.available){ btn.disabled = true; }
     else {
       anyFree = true;
@@ -508,7 +515,7 @@ function loadSlots(iso){
   if (!bookingOpen()){ applyBookingOpenState(); return; }
   box.innerHTML = "<p class='hint'>در حال بارگذاری ساعت‌ها…</p>";
   if (DEMO){
-    renderSlots(demoStartsForDate(iso));
+    renderSlots(demoSlotsForDate(iso));
     return;
   }
   apiCall({ action: "slots", date: iso }).then(function(res){
@@ -569,8 +576,8 @@ function showBookSuccess(code, data, duration, endTime){
     "<p>کد پیگیری نوبت (آن را نگه دارید):</p>" +
     "<div class='tracking-code'>" + esc(code) + "</div>" +
     "<p>خدمت: " + esc(data.service) + "</p>" +
-    "<p>مدت نوبت: " + esc(toFaDigits(duration)) + " دقیقه</p>" +
-    "<p>زمان: " + esc(jalaliLabel(d)) + " — از " + esc(toFaDigits(data.startTime)) + " تا " + esc(toFaDigits(endTime)) + "</p>" +
+    (duration ? "<p>مدت نوبت: " + esc(toFaDigits(duration)) + " دقیقه</p>" : "") +
+    "<p>زمان: " + esc(jalaliLabel(d)) + " — ساعت " + esc(toFaDigits(data.startTime)) + "</p>" +
     "<p class='hint'>برای پیگیری یا لغو، از بخش «پیگیری یا لغو نوبت» با همین کد و شماره موبایل استفاده کنید.</p>" +
     "</div>";
   $("bookResult").scrollIntoView({ behavior: "smooth", block: "center" });
@@ -578,22 +585,21 @@ function showBookSuccess(code, data, duration, endTime){
 
 function bookDemo(data){
   if (!bookingOpen()) return { ok:false, error:"رزرو هنوز باز نشده است." };
-  var dur = currentDuration();
-  var starts = demoStartsForDate(data.date);
+  var starts = demoSlotsForDate(data.date);
   var slot = null;
   starts.forEach(function(s){ if (s.start === data.startTime) slot = s; });
-  if (!slot || !slot.available) return { ok:false, error:"این بازه دیگر خالی نیست؛ ساعت دیگری انتخاب کنید." };
+  if (!slot || !slot.available) return { ok:false, error:"ظرفیت این ساعت تکمیل شده است؛ ساعت دیگری انتخاب کنید." };
   var appts = demoLoad(LS_APPT);
   var code = makeTrackingCode();
   var tries = 0;
   while (appts.some(function(a){ return a.trackingCode === code; }) && tries < 20){ code = makeTrackingCode(); tries++; }
   var record = Object.assign({}, data, {
-    durationMinutes: dur, endTime: slot.end, time: data.startTime,
+    durationMinutes: null, endTime: data.startTime, time: data.startTime,
     trackingCode: code, status: "در انتظار تأیید", createdAt: new Date().toISOString()
   });
   appts.push(record);
   demoSave(LS_APPT, appts);
-  return { ok:true, trackingCode: code, durationMinutes: dur, endTime: slot.end };
+  return { ok:true, trackingCode: code, durationMinutes: null, endTime: data.startTime };
 }
 
 $("bookBtn").addEventListener("click", function(){
@@ -697,6 +703,7 @@ if (!DEMO){
   apiCall({ action: "settings" }).then(function(res){
     if (res && res.ok && res.settings){
       settings = Object.assign({}, settings, res.settings);
+      if (typeof res.bookingOpen === "boolean") serverBookingOpen = res.bookingOpen;
       initStatic(); renderDays();
     }
   }).catch(function(){});
