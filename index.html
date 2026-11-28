@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>فیزیوتراپی بهار — نوبت‌دهی آنلاین</title>
+<meta name="description" content="نوبت‌دهی آنلاین فیزیوتراپی بهار — ژیلا همایونفر">
+<style>
+  :root{
+    --bg:#eef7f2; --card:#ffffff; --text:#17332c; --muted:#52706a;
+    --teal-950:#053b37; --teal-800:#0b5a54; --teal-700:#0f766e; --teal-500:#14b8a6;
+    --green-500:#22a06b; --mint:#e6f6ef; --mint-2:#f2fbf6;
+    --border:#d5e9df; --danger:#b42318; --danger-soft:#fef3f2;
+    --warn:#b54708; --warn-soft:#fffaeb; --ok:#027a48; --ok-soft:#ecfdf3;
+    --radius:18px;
+    --shadow:0 12px 32px rgba(5,59,55,.10),0 2px 6px rgba(5,59,55,.06);
+    --shadow-sm:0 4px 14px rgba(5,59,55,.08);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:Tahoma,"Segoe UI",Arial,sans-serif;color:var(--text);line-height:1.85;
+    background:
+      radial-gradient(900px 420px at 85% -80px, rgba(20,184,166,.22), rgba(20,184,166,0) 60%),
+      radial-gradient(700px 380px at 5% 120px, rgba(34,160,107,.16), rgba(34,160,107,0) 60%),
+      linear-gradient(180deg,#e9f6ef 0%, var(--bg) 340px, #f8fcfa 100%);
+    min-height:100vh}
+  :focus-visible{outline:3px solid var(--teal-500);outline-offset:2px;border-radius:8px}
+  header{position:relative;overflow:hidden;color:#fff;text-align:center;padding:38px 16px 54px;
+    background:
+      radial-gradient(520px 240px at 12% 0%, rgba(255,255,255,.22), rgba(255,255,255,0) 55%),
+      radial-gradient(620px 300px at 92% 10%, rgba(74,222,128,.28), rgba(74,222,128,0) 60%),
+      linear-gradient(135deg,var(--teal-950) 0%,var(--teal-800) 42%,var(--teal-700) 72%,var(--green-500) 115%)}
+  header .logo-mark{display:inline-flex;align-items:center;justify-content:center;width:58px;height:58px;border-radius:18px;
+    background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.35);margin-bottom:10px}
+  header .logo-mark svg{width:34px;height:34px}
+  header h1{margin:0 0 4px;font-size:2rem;font-weight:bold;letter-spacing:-.2px;text-shadow:0 2px 14px rgba(0,0,0,.22)}
+  header p{margin:3px 0;opacity:.96;font-size:1.02rem}
+  header .hero-wave{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:44px;display:block}
+  .wrap{max-width:800px;margin:-26px auto 0;padding:0 12px 44px;position:relative;z-index:1}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:22px 18px;margin:14px 0;box-shadow:var(--shadow)}
+  .card h2{margin:0 0 12px;font-size:1.18rem;color:var(--teal-800);display:flex;align-items:center;gap:9px}
+  .card h2::before{content:"";width:10px;height:26px;border-radius:6px;background:linear-gradient(180deg,var(--teal-500),var(--green-500));flex:0 0 10px}
+  .info-line{display:flex;gap:8px;flex-wrap:wrap;margin:5px 0;align-items:baseline}
+  .info-line b{color:var(--teal-800)}
+  .info-line a{color:var(--teal-700);font-weight:bold}
+  .chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:10px;margin-top:10px}
+  .chip{display:flex;align-items:center;gap:10px;min-height:58px;padding:10px 12px;border-radius:14px;font-size:.95rem;font-weight:bold;color:var(--teal-950);
+    background:linear-gradient(180deg,#ffffff,var(--mint-2));border:1px solid var(--border);box-shadow:var(--shadow-sm)}
+  .chip::before{content:"";width:36px;height:36px;flex:0 0 36px;border-radius:11px;background-color:var(--mint);
+    background-repeat:no-repeat;background-position:center;background-size:21px 21px;border:1px solid #cdeadd}
+  .chip:nth-child(1)::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%230f766e'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Ccircle%20cx='12'%20cy='12'%20r='3'/%3E%3Cpath%20d='M12%202v4M12%2018v4M2%2012h4M18%2012h4'/%3E%3Ccircle%20cx='12'%20cy='12'%20r='7'/%3E%3C/svg%3E")}
+  .chip:nth-child(2)::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%230f766e'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M6%203v8a6%206%200%200%200%2012%200V3'/%3E%3Cpath%20d='M6%203h4v5H6zM14%203h4v5h-4z'/%3E%3C/svg%3E")}
+  .chip:nth-child(3)::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%230f766e'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M3%2012h4l2-5%204%2010%202-5h6'/%3E%3Cpath%20d='M5%205a9%209%200%200%201%2014%200'/%3E%3C/svg%3E")}
+  .chip:nth-child(4)::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%230f766e'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M6%2020h12'/%3E%3Cpath%20d='M7%2020v-6a5%205%200%200%201%2010%200v6'/%3E%3Ccircle%20cx='12'%20cy='7'%20r='2'/%3E%3C/svg%3E")}
+  .chip:nth-child(5)::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%230f766e'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M7%208v8M17%208v8M4%2010v4M20%2010v4M7%2012h10'/%3E%3C/svg%3E")}
+  .chip:nth-child(6)::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%230f766e'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M19%205L9%2015'/%3E%3Cpath%20d='M19%205l-1%204-3-3z'/%3E%3Ccircle%20cx='7'%20cy='17'%20r='2'/%3E%3Cpath%20d='M5%2021c2-1%204-1%206%200'/%3E%3C/svg%3E")}
+  .chip:nth-child(7)::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%230f766e'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M7%2011V6a1.5%201.5%200%200%201%203%200v4'/%3E%3Cpath%20d='M10%2010V5a1.5%201.5%200%200%201%203%200v5'/%3E%3Cpath%20d='M13%2010V6a1.5%201.5%200%200%201%203%200v6'/%3E%3Cpath%20d='M7%2011c0%205%202%209%206%209s5-2%205-6v-3'/%3E%3C/svg%3E")}
+  .steps{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:14px 0 4px;padding:12px;border-radius:14px;background:var(--mint);border:1px solid var(--border)}
+  .step{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--border);border-radius:999px;padding:5px 12px 5px 8px;font-size:.9rem;font-weight:bold;color:var(--teal-800)}
+  .step b{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;color:#fff;font-size:.82rem;
+    background:linear-gradient(135deg,var(--teal-700),var(--green-500))}
+  .step-arrow{color:var(--teal-700);font-weight:bold}
+  label{display:block;font-weight:bold;margin:14px 0 5px;font-size:.96rem;color:var(--teal-950)}
+  label .req{color:var(--danger)}
+  input,select,textarea{width:100%;min-height:50px;padding:12px 13px;border:1.5px solid var(--border);border-radius:12px;font-family:inherit;font-size:1rem;background:#fff;color:var(--text);transition:border-color .15s, box-shadow .15s}
+  input:hover,select:hover,textarea:hover{border-color:#a9d3c3}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal-500);box-shadow:0 0 0 4px rgba(20,184,166,.18)}
+  input:disabled,select:disabled{background:#f1f4f3;color:var(--muted)}
+  .hint{font-size:.87rem;color:var(--muted);margin-top:3px}
+  .field-error{color:var(--danger);font-size:.88rem;margin-top:4px;display:none}
+  .days{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:9px;margin-top:9px}
+  .day-btn{border:1.5px solid var(--border);background:#fff;border-radius:14px;padding:11px 8px;min-height:64px;font-family:inherit;cursor:pointer;text-align:center;font-size:.96rem;font-weight:bold;color:var(--text);box-shadow:var(--shadow-sm);transition:transform .08s, box-shadow .15s}
+  .day-btn small{display:block;color:var(--muted);font-size:.8rem;font-weight:normal}
+  .day-btn:hover{border-color:var(--teal-500)}
+  .day-btn.selected{background:linear-gradient(135deg,var(--teal-700),var(--green-500));color:#fff;border-color:transparent;box-shadow:0 8px 20px rgba(15,118,110,.32)}
+  .day-btn.selected small{color:#d9f5e9}
+  .day-btn:disabled{opacity:.48;cursor:not-allowed;background:#f1f4f3;box-shadow:none}
+  .slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(142px,1fr));gap:9px;margin-top:9px}
+  .slot-btn{border:1.5px solid var(--border);background:#fff;border-radius:999px;padding:11px 8px;min-height:50px;font-family:inherit;cursor:pointer;font-size:.98rem;font-weight:bold;color:var(--teal-950);box-shadow:var(--shadow-sm)}
+  .slot-btn:hover{border-color:var(--teal-500)}
+  .slot-btn.selected{background:linear-gradient(135deg,var(--teal-700),var(--green-500));color:#fff;border-color:transparent;box-shadow:0 8px 20px rgba(15,118,110,.32)}
+  .slot-btn:disabled{opacity:.45;cursor:not-allowed;text-decoration:line-through;background:#f1f4f3;box-shadow:none}
+  .btn{display:inline-block;width:100%;min-height:54px;padding:14px;border:none;border-radius:14px;color:#fff;font-family:inherit;font-size:1.06rem;font-weight:bold;cursor:pointer;margin-top:18px;
+    background:linear-gradient(135deg,var(--teal-700),var(--green-500));box-shadow:0 10px 24px rgba(15,118,110,.30)}
+  .btn:hover{filter:brightness(1.06)}
+  .btn:active{transform:translateY(1px)}
+  .btn:disabled{opacity:.55;cursor:not-allowed;box-shadow:none}
+  .btn.secondary{background:#fff;color:var(--teal-800);border:1.5px solid var(--teal-700);box-shadow:none}
+  .btn.danger{background:linear-gradient(135deg,#c92a1d,var(--danger));box-shadow:0 8px 20px rgba(180,35,24,.25)}
+  .banner{border-radius:14px;padding:12px 14px;margin:12px 0;font-size:.95rem;box-shadow:var(--shadow-sm)}
+  .banner.demo{background:var(--warn-soft);border:1px solid #fedf89;color:var(--warn)}
+  .banner.ok{background:var(--ok-soft);border:1px solid #a6f4c5;color:var(--ok)}
+  .banner.err{background:var(--danger-soft);border:1px solid #fecdca;color:var(--danger)}
+  .banner.info{background:var(--mint);border:1px solid var(--border);color:var(--teal-800)}
+  .banner.closed{background:var(--warn-soft);border:1px solid #fedf89;color:var(--warn)}
+  .tracking-code{font-size:1.5rem;font-weight:bold;letter-spacing:1.5px;text-align:center;color:var(--teal-950);
+    background:linear-gradient(135deg,var(--mint),#ffffff);border:2px dashed var(--teal-500);border-radius:14px;padding:13px;margin:12px 0;direction:ltr}
+  .result-box{border:1.5px solid #bfe6d4;border-radius:14px;padding:16px;margin-top:14px;background:linear-gradient(180deg,#ffffff,var(--mint-2));box-shadow:var(--shadow-sm)}
+  .result-box p{margin:5px 0}
+  .duration-box{border:1px solid #bfe6d4;border-radius:12px;padding:11px 13px;margin-top:11px;background:var(--mint);color:var(--teal-800);font-size:.95rem;font-weight:bold}
+  footer{margin-top:8px;text-align:center;color:#e7f5ee;font-size:.9rem;padding:26px 16px 34px;
+    background:linear-gradient(135deg,var(--teal-950),var(--teal-800))}
+  footer p{margin:5px 0}
+  footer a{color:#a7f3d0;font-weight:bold}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:560px){
+    .two-col{grid-template-columns:1fr}
+    header h1{font-size:1.5rem}
+    header{padding:30px 14px 48px}
+    .chips{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+    .days{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}
+    .slots{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}
+    .card{padding:18px 14px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 4 13c0-4 3-8 9-9 2-.3 4-.3 6 0 0 2-.2 4-.7 6C17 16 14 20 11 20z"/><path d="M4 21c3-6 7-10 12-12"/></svg></span>
+  <h1 id="centerName">فیزیوتراپی بهار</h1>
+  <p>فیزیوتراپیست: <span id="therapistName">ژیلا همایونفر</span></p>
+  <p id="centerMeta"></p>
+  <svg class="hero-wave" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0,32 C240,60 480,4 720,22 C960,40 1200,58 1440,26 L1440,60 L0,60 Z" fill="#eef7f2"/></svg>
+</header>
+
+<div class="wrap">
+  <div id="demoBanner" class="banner demo" hidden>
+    <b>حالت نمایشی:</b> این نسخه برای تست است و نوبت‌ها فقط در همین مرورگر ذخیره می‌شوند؛ نوبت واقعی ثبت نمی‌شود.
+  </div>
+  <div id="closedBanner" class="banner closed" hidden>
+    <b>رزرو آنلاین هنوز باز نشده است.</b>
+    مدت هر نوبت، بازه‌ی رزرو و گام شروع نوبت باید ابتدا توسط منشی در پنل مدیریت تنظیم شود؛ پس از آن نوبت‌دهی فعال می‌شود. برای نوبت‌گیری می‌توانید با مرکز تماس بگیرید.
+  </div>
+  <div id="globalMsg" class="banner" hidden></div>
+
+  <section class="card" aria-label="اطلاعات مرکز">
+    <h2>درباره مرکز</h2>
+    <p class="info-line"><b>آدرس:</b> <span id="addrText"></span></p>
+    <p class="info-line"><b>تلفن:</b> <a id="phoneLink" href="#" dir="ltr"></a></p>
+    <p class="info-line"><b>ساعات کاری:</b> <span id="hoursText">شنبه تا چهارشنبه، ۱۶:۰۰ تا ۲۱:۰۰</span></p>
+    <p style="margin:8px 0 2px"><b>خدمات:</b></p>
+    <div class="chips" id="serviceChips"></div>
+  </section>
+
+  <section class="card" aria-label="ثبت نوبت">
+    <h2>ثبت درخواست نوبت</h2>
+    <p class="hint">نوبت ابتدا «در انتظار تأیید» ثبت می‌شود و پس از تأیید مرکز قطعی خواهد شد. کد ملی و اطلاعات بیمه فقط برای مرکز نگهداری می‌شود و در سایت نمایش داده نمی‌شود.</p>
+
+    <div class="steps" aria-hidden="true"><span class="step"><b>۱</b> انتخاب خدمت</span><span class="step-arrow">←</span><span class="step"><b>۲</b> روز و ساعت</span><span class="step-arrow">←</span><span class="step"><b>۳</b> اطلاعات بیمار</span><span class="step-arrow">←</span><span class="step"><b>۴</b> کد پیگیری</span></div>
+
+    <label for="service">خدمت <span class="req">*</span></label>
+    <select id="service"></select>
+    <div class="duration-box" id="durationBox" hidden></div>
+
+    <label>روز نوبت <span class="req">*</span></label>
+    <div class="days" id="daysBox"></div>
+    <div class="field-error" id="errDate">لطفاً یک روز کاری انتخاب کنید.</div>
+
+    <label>ساعت شروع نوبت <span class="req">*</span></label>
+    <div class="slots" id="slotsBox"><p class="hint">ابتدا روز را انتخاب کنید.</p></div>
+    <div class="field-error" id="errTime">لطفاً یک ساعت شروع خالی انتخاب کنید.</div>
+
+    <label for="fullName">نام و نام خانوادگی <span class="req">*</span></label>
+    <input id="fullName" type="text" autocomplete="name" placeholder="مثال: سارا محمدی">
+    <div class="field-error" id="errName">نام و نام خانوادگی را کامل وارد کنید.</div>
+
+    <div class="two-col">
+      <div>
+        <label for="nationalId">کد ملی <span class="req">*</span></label>
+        <input id="nationalId" type="text" inputmode="numeric" autocomplete="off" placeholder="۱۰ رقم" dir="ltr" style="text-align:left">
+        <div class="field-error" id="errNationalId">کد ملی معتبر نیست؛ ۱۰ رقم را درست وارد کنید.</div>
+      </div>
+      <div>
+        <label for="mobile">شماره موبایل <span class="req">*</span></label>
+        <input id="mobile" type="tel" inputmode="numeric" autocomplete="tel" placeholder="09xxxxxxxxx" dir="ltr" style="text-align:left">
+        <div class="field-error" id="errMobile">شماره موبایل باید با 09 شروع شود و ۱۱ رقم باشد.</div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div>
+        <label for="basicInsurance">بیمه پایه <span class="req">*</span></label>
+        <select id="basicInsurance"></select>
+      </div>
+      <div>
+        <label for="suppInsurance">بیمه تکمیلی (اختیاری)</label>
+        <input id="suppInsurance" type="text" placeholder="نام بیمه تکمیلی، اگر دارید">
+      </div>
+    </div>
+
+    <label for="referralCode">کد رهگیری نسخه/ارجاع (اختیاری)</label>
+    <input id="referralCode" type="text" placeholder="اگر کد رهگیری دارید وارد کنید">
+
+    <button class="btn" id="bookBtn" type="button">ثبت درخواست نوبت</button>
+    <div id="bookResult"></div>
+  </section>
+
+  <section class="card" aria-label="پیگیری نوبت">
+    <h2>پیگیری یا لغو نوبت</h2>
+    <label for="lookupCode">کد پیگیری نوبت <span class="req">*</span></label>
+    <input id="lookupCode" type="text" placeholder="کدی که هنگام ثبت گرفتید" dir="ltr" style="text-align:left">
+    <label for="lookupMobile">شماره موبایل <span class="req">*</span></label>
+    <input id="lookupMobile" type="tel" inputmode="numeric" placeholder="09xxxxxxxxx" dir="ltr" style="text-align:left">
+    <button class="btn secondary" id="lookupBtn" type="button">پیگیری نوبت</button>
+    <div id="lookupResult"></div>
+  </section>
+</div>
+
+<footer>
+  <p><span id="footerCenter"></span> — نوبت‌دهی آنلاین</p>
+  <p><a href="admin.html">ورود به پنل مدیریت</a></p>
+</footer>
+
+<script src="config.js"></script>
+<script>
+(function(){
+"use strict";
+var CFG = window.PHYSIO_CONFIG || {};
+var API_URL = (CFG.APPS_SCRIPT_URL || "").trim();
+var DEMO = !API_URL;
+var LS_APPT = "physio_demo_appointments";
+var LS_BLOCKED = "physio_demo_blocked";
+var LS_SETTINGS = "physio_demo_settings";
+
+var settings = loadSettings();
+var selectedDate = null; // ISO yyyy-mm-dd
+var selectedStart = null; // HH:MM
+var selectedEnd = null; // HH:MM
+
+// ---------- ابزارها ----------
+function $(id){ return document.getElementById(id); }
+function toEnDigits(s){
+  return String(s||"").replace(/[۰-۹]/g, function(d){ return "۰۱۲۳۴۵۶۷۸۹".indexOf(d); })
+                      .replace(/[٠-٩]/g, function(d){ return "٠١٢٣٤٥٦٧٨٩".indexOf(d); });
+}
+function toFaDigits(s){
+  return String(s||"").replace(/[0-9]/g, function(d){ return "۰۱۲۳۴۵۶۷۸۹"[+d]; });
+}
+function pad2(n){ return (n<10?"0":"")+n; }
+function isoOf(d){ return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate()); }
+function parseIso(iso){ var p=String(iso||"").split("-"); return new Date(+p[0], (+p[1]||1)-1, +p[2]||1); }
+function timeToMin(t){ var p=String(t||"0:0").split(":"); return (+p[0])*60 + (+p[1]||0); }
+function minToTime(m){ return pad2(Math.floor(m/60))+":"+pad2(m%60); }
+function esc(s){ return String(s||"").replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function positiveNum(v){
+  if (v === null || v === undefined || v === "") return null;
+  var n = Number(toEnDigits(String(v)));
+  return (isFinite(n) && n > 0) ? n : null;
+}
+// هم‌پوشانی دو بازه [aStart,aEnd) و [bStart,bEnd)
+function overlaps(aStart, aEnd, bStart, bEnd){ return aStart < bEnd && bStart < aEnd; }
+
+var FA_WEEKDAYS = ["یکشنبه","دوشنبه","سه‌شنبه","چهارشنبه","پنجشنبه","جمعه","شنبه"];
+var FA_MONTHS = ["فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند"];
+
+// تبدیل میلادی به شمسی (الگوریتم استاندارد)
+function gregorianToJalali(gy, gm, gd){
+  var g_d_m = [0,31,59,90,120,151,181,212,243,273,304,334];
+  var gy2 = (gm > 2) ? (gy + 1) : gy;
+  var days = 355666 + (365 * gy) + Math.floor((gy2 + 3) / 4) - Math.floor((gy2 + 99) / 100) + Math.floor((gy2 + 399) / 400) + gd + g_d_m[gm - 1];
+  var jy = -1595 + (33 * Math.floor(days / 12053));
+  days %= 12053;
+  jy += 4 * Math.floor(days / 1461);
+  days %= 1461;
+  if (days > 365) { jy += Math.floor((days - 1) / 365); days = (days - 1) % 365; }
+  var jm, jd;
+  if (days < 186) { jm = 1 + Math.floor(days / 31); jd = 1 + (days % 31); }
+  else { jm = 7 + Math.floor((days - 186) / 30); jd = 1 + ((days - 186) % 30); }
+  return { jy: jy, jm: jm, jd: jd };
+}
+function jalaliLabel(dateObj){
+  var j = gregorianToJalali(dateObj.getFullYear(), dateObj.getMonth()+1, dateObj.getDate());
+  return FA_WEEKDAYS[dateObj.getDay()] + " " + toFaDigits(j.jd) + " " + FA_MONTHS[j.jm-1] + " " + toFaDigits(j.jy);
+}
+function jalaliShort(dateObj){
+  var j = gregorianToJalali(dateObj.getFullYear(), dateObj.getMonth()+1, dateObj.getDate());
+  return toFaDigits(j.jd) + " " + FA_MONTHS[j.jm-1];
+}
+
+// اعتبارسنجی کد ملی ایران (۱۰ رقم + رقم کنترل)
+function isValidNationalId(input){
+  var code = toEnDigits(String(input||"")).replace(/\D/g,"");
+  if (!/^\d{10}$/.test(code)) return false;
+  if (/^(\d)\1{9}$/.test(code)) return false;
+  var sum = 0;
+  for (var i = 0; i < 9; i++) sum += (+code[i]) * (10 - i);
+  var rem = sum % 11;
+  var check = (rem < 2) ? rem : (11 - rem);
+  return check === (+code[9]);
+}
+function normalizeMobile(input){
+  var m = toEnDigits(String(input||"")).replace(/\D/g,"");
+  if (m.indexOf("98") === 0 && m.length === 12) m = "0" + m.slice(2);
+  return m;
+}
+function isValidMobile(input){ return /^09\d{9}$/.test(normalizeMobile(input)); }
+
+// ---------- تنظیمات ----------
+function defaultSettings(){
+  return (CFG.DEFAULT_SETTINGS || {workStart:"16:00",workEnd:"21:00",durationMinutes:null,windowDays:null,startStepMinutes:null,workDays:[6,0,1,2,3]});
+}
+function loadSettings(){
+  var def = defaultSettings();
+  if (!DEMO) return def;
+  try {
+    var raw = localStorage.getItem(LS_SETTINGS);
+    if (raw) return Object.assign({}, def, JSON.parse(raw));
+  } catch(e){}
+  return def;
+}
+function bookingOpen(){
+  return positiveNum(settings.durationMinutes) !== null &&
+         positiveNum(settings.windowDays) !== null &&
+         positiveNum(settings.startStepMinutes) !== null;
+}
+function currentDuration(){ return positiveNum(settings.durationMinutes); }
+function demoLoad(key){
+  try { return JSON.parse(localStorage.getItem(key) || "[]"); } catch(e){ return []; }
+}
+function demoSave(key, val){ localStorage.setItem(key, JSON.stringify(val)); }
+function isWorkDay(dateObj){ return (settings.workDays || [6,0,1,2,3]).indexOf(dateObj.getDay()) !== -1; }
+
+// ساعت‌های شروع ممکن، با بررسی هم‌پوشانی بازه‌ای
+function demoStartsForDate(iso){
+  var duration = currentDuration();
+  var step = positiveNum(settings.startStepMinutes);
+  var out = [];
+  if (duration === null || step === null) return out;
+  var appts = demoLoad(LS_APPT), blocked = demoLoad(LS_BLOCKED);
+  var busy = [];
+  appts.forEach(function(a){
+    if (a.date === iso && (a.status === "در انتظار تأیید" || a.status === "تأییدشده")){
+      busy.push({ start: timeToMin(a.startTime || a.time), end: timeToMin(a.endTime || a.time) });
+    }
+  });
+  blocked.forEach(function(b){
+    if (b.date === iso) busy.push({ start: timeToMin(b.start), end: timeToMin(b.end) });
+  });
+  var workStart = timeToMin(settings.workStart), workEnd = timeToMin(settings.workEnd);
+  for (var t = workStart; t + duration <= workEnd; t += step){
+    var free = !busy.some(function(b){ return overlaps(t, t + duration, b.start, b.end); });
+    out.push({ start: minToTime(t), end: minToTime(t + duration), available: free });
+  }
+  return out;
+}
+function makeTrackingCode(){
+  var chars = "ABCDEFGHJKMNPQRSTUVWXYZ236789", out = "BH-";
+  for (var i = 0; i < 6; i++) out += chars[Math.floor(Math.random()*chars.length)];
+  return out;
+}
+
+// ---------- ارتباط با Apps Script ----------
+function apiCall(payload){
+  return fetch(API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(payload)
+  }).then(function(r){ return r.json(); });
+}
+
+// ---------- نمایش اولیه ----------
+function initStatic(){
+  $("centerName").textContent = CFG.CENTER_NAME || "فیزیوتراپی بهار";
+  $("therapistName").textContent = CFG.THERAPIST_NAME || "";
+  $("centerMeta").textContent = (CFG.ADDRESS || "") + " — " + (CFG.PHONE || "");
+  $("addrText").textContent = CFG.ADDRESS || "";
+  var ph = $("phoneLink"); ph.textContent = CFG.PHONE || ""; ph.href = "tel:" + (CFG.PHONE || "");
+  $("footerCenter").textContent = CFG.CENTER_NAME || "";
+  $("hoursText").textContent = "شنبه تا چهارشنبه، " + toFaDigits(settings.workStart) + " تا " + toFaDigits(settings.workEnd);
+  var chips = $("serviceChips"); chips.innerHTML = "";
+  (CFG.SERVICES || []).forEach(function(s){
+    var sp = document.createElement("span"); sp.className = "chip"; sp.textContent = s; chips.appendChild(sp);
+  });
+  var svc = $("service"); svc.innerHTML = "";
+  (CFG.SERVICES || []).forEach(function(s){
+    var o = document.createElement("option"); o.value = s; o.textContent = s; svc.appendChild(o);
+  });
+  var ins = $("basicInsurance"); ins.innerHTML = "";
+  (CFG.BASIC_INSURANCES || []).forEach(function(s){
+    var o = document.createElement("option"); o.value = s; o.textContent = s; ins.appendChild(o);
+  });
+  if (DEMO) $("demoBanner").hidden = false;
+  applyBookingOpenState();
+}
+
+function applyBookingOpenState(){
+  var open = bookingOpen();
+  $("closedBanner").hidden = open;
+  $("bookBtn").disabled = !open;
+  if (!open){
+    $("daysBox").innerHTML = "<p class='hint'>پس از تنظیم منشی، روزهای قابل رزرو اینجا دیده می‌شود.</p>";
+    $("slotsBox").innerHTML = "<p class='hint'>رزرو هنوز باز نشده است.</p>";
+    $("durationBox").hidden = true;
+  } else {
+    updateDurationBox();
+  }
+}
+
+function showMsg(text, kind){
+  var el = $("globalMsg");
+  el.className = "banner " + (kind || "info");
+  el.textContent = text;
+  el.hidden = !text;
+}
+
+function updateDurationBox(){
+  var box = $("durationBox");
+  var dur = currentDuration();
+  if (!bookingOpen() || dur === null){ box.hidden = true; return; }
+  var txt = "مدت هر نوبت: " + toFaDigits(dur) + " دقیقه";
+  if (selectedStart && selectedEnd) txt += " — نوبت شما از " + toFaDigits(selectedStart) + " تا " + toFaDigits(selectedEnd);
+  box.textContent = txt;
+  box.hidden = false;
+}
+
+// ---------- روزهای قابل رزرو ----------
+function renderDays(){
+  if (!bookingOpen()){ applyBookingOpenState(); return; }
+  var box = $("daysBox"); box.innerHTML = "";
+  var today = new Date(); today.setHours(0,0,0,0);
+  var windowDays = positiveNum(settings.windowDays);
+  for (var i = 0; i < windowDays; i++){
+    (function(offset){
+      var d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + offset);
+      var iso = isoOf(d);
+      var btn = document.createElement("button");
+      btn.type = "button"; btn.className = "day-btn";
+      btn.innerHTML = esc(FA_WEEKDAYS[d.getDay()]) + "<small>" + esc(jalaliShort(d)) + "</small>";
+      if (!isWorkDay(d)){
+        btn.disabled = true;
+        btn.innerHTML += "<small>تعطیل</small>";
+      } else {
+        btn.addEventListener("click", function(){
+          selectedDate = iso; selectedStart = null; selectedEnd = null;
+          Array.prototype.forEach.call(box.children, function(c){ c.classList.remove("selected"); });
+          btn.classList.add("selected");
+          $("errDate").style.display = "none";
+          updateDurationBox();
+          loadSlots(iso);
+        });
+      }
+      box.appendChild(btn);
+    })(i);
+  }
+}
+
+function renderSlots(slots){
+  var box = $("slotsBox"); box.innerHTML = "";
+  if (!slots.length){ box.innerHTML = "<p class='hint'>برای این روز ساعت شروعی در ساعات کاری جا نمی‌شود.</p>"; return; }
+  var anyFree = false;
+  slots.forEach(function(s){
+    var btn = document.createElement("button");
+    btn.type = "button"; btn.className = "slot-btn";
+    btn.textContent = toFaDigits(s.start) + " تا " + toFaDigits(s.end);
+    if (!s.available){ btn.disabled = true; }
+    else {
+      anyFree = true;
+      btn.addEventListener("click", function(){
+        selectedStart = s.start; selectedEnd = s.end;
+        Array.prototype.forEach.call(box.children, function(c){ c.classList.remove("selected"); });
+        btn.classList.add("selected");
+        $("errTime").style.display = "none";
+        updateDurationBox();
+      });
+    }
+    box.appendChild(btn);
+  });
+  if (!anyFree){
+    var p = document.createElement("p"); p.className = "hint";
+    p.textContent = "همه‌ی بازه‌های این روز پر یا بسته است؛ روز دیگری را انتخاب کنید.";
+    box.appendChild(p);
+  }
+}
+
+function loadSlots(iso){
+  var box = $("slotsBox");
+  if (!bookingOpen()){ applyBookingOpenState(); return; }
+  box.innerHTML = "<p class='hint'>در حال بارگذاری ساعت‌ها…</p>";
+  if (DEMO){
+    renderSlots(demoStartsForDate(iso));
+    return;
+  }
+  apiCall({ action: "slots", date: iso }).then(function(res){
+    if (!res || !res.ok) throw new Error((res && res.error) || "خطا در دریافت ساعت‌ها");
+    if (res.settings) settings = Object.assign({}, settings, res.settings);
+    if (res.bookingOpen === false){ applyBookingOpenState(); renderDays(); return; }
+    updateDurationBox();
+    renderSlots(res.slots || []);
+  }).catch(function(){
+    box.innerHTML = "<p class='hint'>خطا در ارتباط با سرور. لطفاً دوباره تلاش کنید یا با مرکز تماس بگیرید.</p>";
+  });
+}
+
+// ---------- ثبت نوبت ----------
+function setErr(id, show){ $(id).style.display = show ? "block" : "none"; return !show; }
+
+function validateForm(){
+  var ok = true;
+  ok = setErr("errDate", !selectedDate) && ok;
+  ok = setErr("errTime", !selectedStart) && ok;
+  ok = setErr("errName", $("fullName").value.trim().length < 3) && ok;
+  ok = setErr("errNationalId", !isValidNationalId($("nationalId").value)) && ok;
+  ok = setErr("errMobile", !isValidMobile($("mobile").value)) && ok;
+  return ok;
+}
+
+function collectForm(){
+  return {
+    service: $("service").value,
+    date: selectedDate,
+    startTime: selectedStart,
+    fullName: $("fullName").value.trim(),
+    nationalId: toEnDigits($("nationalId").value).replace(/\D/g,""),
+    mobile: normalizeMobile($("mobile").value),
+    basicInsurance: $("basicInsurance").value,
+    supplementaryInsurance: $("suppInsurance").value.trim(),
+    referralCode: $("referralCode").value.trim()
+  };
+}
+
+function showBookSuccess(code, data, duration, endTime){
+  var d = parseIso(data.date);
+  $("bookResult").innerHTML =
+    "<div class='result-box'>" +
+    "<p><b>درخواست نوبت شما ثبت شد و در انتظار تأیید مرکز است.</b></p>" +
+    "<p>کد پیگیری نوبت (آن را نگه دارید):</p>" +
+    "<div class='tracking-code'>" + esc(code) + "</div>" +
+    "<p>خدمت: " + esc(data.service) + "</p>" +
+    "<p>مدت نوبت: " + esc(toFaDigits(duration)) + " دقیقه</p>" +
+    "<p>زمان: " + esc(jalaliLabel(d)) + " — از " + esc(toFaDigits(data.startTime)) + " تا " + esc(toFaDigits(endTime)) + "</p>" +
+    "<p class='hint'>برای پیگیری یا لغو، از بخش «پیگیری یا لغو نوبت» با همین کد و شماره موبایل استفاده کنید.</p>" +
+    "</div>";
+  $("bookResult").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+function bookDemo(data){
+  if (!bookingOpen()) return { ok:false, error:"رزرو هنوز باز نشده است." };
+  var dur = currentDuration();
+  var starts = demoStartsForDate(data.date);
+  var slot = null;
+  starts.forEach(function(s){ if (s.start === data.startTime) slot = s; });
+  if (!slot || !slot.available) return { ok:false, error:"این بازه دیگر خالی نیست؛ ساعت دیگری انتخاب کنید." };
+  var appts = demoLoad(LS_APPT);
+  var code = makeTrackingCode();
+  var tries = 0;
+  while (appts.some(function(a){ return a.trackingCode === code; }) && tries < 20){ code = makeTrackingCode(); tries++; }
+  var record = Object.assign({}, data, {
+    durationMinutes: dur, endTime: slot.end, time: data.startTime,
+    trackingCode: code, status: "در انتظار تأیید", createdAt: new Date().toISOString()
+  });
+  appts.push(record);
+  demoSave(LS_APPT, appts);
+  return { ok:true, trackingCode: code, durationMinutes: dur, endTime: slot.end };
+}
+
+$("bookBtn").addEventListener("click", function(){
+  showMsg("", "info");
+  if (!bookingOpen()){ showMsg("رزرو هنوز باز نشده است؛ تنظیمات منشی کامل نشده است.", "err"); return; }
+  if (!validateForm()){ showMsg("لطفاً خطاهای فرم را برطرف کنید.", "err"); return; }
+  var data = collectForm();
+  var btn = $("bookBtn"); btn.disabled = true; btn.textContent = "در حال ثبت…";
+  function done(){ btn.disabled = false; btn.textContent = "ثبت درخواست نوبت"; }
+  if (DEMO){
+    var res = bookDemo(data);
+    done();
+    if (!res.ok){ showMsg(res.error, "err"); loadSlots(selectedDate); return; }
+    showBookSuccess(res.trackingCode, data, res.durationMinutes, res.endTime);
+    loadSlots(selectedDate);
+    return;
+  }
+  apiCall(Object.assign({ action: "book" }, data)).then(function(res){
+    done();
+    if (!res || !res.ok){ showMsg((res && res.error) || "ثبت نوبت انجام نشد. دوباره تلاش کنید.", "err"); loadSlots(selectedDate); return; }
+    showBookSuccess(res.trackingCode, data, res.durationMinutes, res.endTime);
+    loadSlots(selectedDate);
+  }).catch(function(){
+    done();
+    showMsg("خطا در ارتباط با سرور. لطفاً دوباره تلاش کنید یا با مرکز تماس بگیرید.", "err");
+  });
+});
+
+// ---------- پیگیری / لغو ----------
+function renderLookup(a, code, mobile){
+  var d = parseIso(a.date);
+  var canCancel = (a.status === "در انتظار تأیید" || a.status === "تأییدشده");
+  var start = a.startTime || a.time || "";
+  var end = a.endTime || "";
+  $("lookupResult").innerHTML =
+    "<div class='result-box'>" +
+    "<p><b>وضعیت نوبت:</b> " + esc(a.status || "در انتظار تأیید") + "</p>" +
+    "<p>نام: " + esc(a.fullName) + "</p>" +
+    "<p>خدمت: " + esc(a.service) + "</p>" +
+    (a.durationMinutes ? "<p>مدت نوبت: " + esc(toFaDigits(a.durationMinutes)) + " دقیقه</p>" : "") +
+    "<p>زمان: " + esc(jalaliLabel(d)) + " — از " + esc(toFaDigits(start)) + (end ? " تا " + esc(toFaDigits(end)) : "") + "</p>" +
+    (canCancel ? "<button class='btn danger' id='cancelBtn' type='button'>لغو این نوبت</button>" : "") +
+    "</div>";
+  if (canCancel){
+    $("cancelBtn").addEventListener("click", function(){
+      if (!window.confirm("از لغو این نوبت مطمئن هستید؟")) return;
+      cancelAppointment(code, mobile);
+    });
+  }
+}
+function cancelAppointment(code, mobile){
+  if (DEMO){
+    var appts = demoLoad(LS_APPT);
+    var found = false;
+    appts.forEach(function(a){
+      if (a.trackingCode === code && a.mobile === mobile && a.status !== "لغوشده"){ a.status = "لغوشده"; found = true; }
+    });
+    if (!found){ showMsg("نوبتی برای لغو پیدا نشد.", "err"); return; }
+    demoSave(LS_APPT, appts);
+    showMsg("نوبت لغو شد.", "ok");
+    $("lookupResult").innerHTML = "";
+    if (selectedDate) loadSlots(selectedDate);
+    return;
+  }
+  apiCall({ action: "cancel", trackingCode: code, mobile: mobile }).then(function(res){
+    if (!res || !res.ok){ showMsg((res && res.error) || "لغو نوبت انجام نشد.", "err"); return; }
+    showMsg("نوبت لغو شد.", "ok");
+    $("lookupResult").innerHTML = "";
+    if (selectedDate) loadSlots(selectedDate);
+  }).catch(function(){ showMsg("خطا در ارتباط با سرور.", "err"); });
+}
+
+$("lookupBtn").addEventListener("click", function(){
+  showMsg("", "info");
+  var code = $("lookupCode").value.trim().toUpperCase();
+  var mobile = normalizeMobile($("lookupMobile").value);
+  if (!code || !isValidMobile(mobile)){ showMsg("کد پیگیری و شماره موبایل معتبر را وارد کنید.", "err"); return; }
+  if (DEMO){
+    var appts = demoLoad(LS_APPT);
+    var found = null;
+    appts.forEach(function(a){ if (a.trackingCode === code && a.mobile === mobile) found = a; });
+    if (!found){ $("lookupResult").innerHTML = "<div class='result-box'><p>نوبتی با این کد و شماره پیدا نشد.</p></div>"; return; }
+    renderLookup(found, code, mobile);
+    return;
+  }
+  var btn = $("lookupBtn"); btn.disabled = true;
+  apiCall({ action: "lookup", trackingCode: code, mobile: mobile }).then(function(res){
+    btn.disabled = false;
+    if (!res || !res.ok || !res.appointment){ $("lookupResult").innerHTML = "<div class='result-box'><p>نوبتی با این کد و شماره پیدا نشد.</p></div>"; return; }
+    renderLookup(res.appointment, code, mobile);
+  }).catch(function(){
+    btn.disabled = false;
+    showMsg("خطا در ارتباط با سرور.", "err");
+  });
+});
+
+// ---------- شروع ----------
+initStatic();
+renderDays();
+if (!DEMO){
+  apiCall({ action: "settings" }).then(function(res){
+    if (res && res.ok && res.settings){
+      settings = Object.assign({}, settings, res.settings);
+      initStatic(); renderDays();
+    }
+  }).catch(function(){});
+}
+})();
+</script>
+</body>
+</html>

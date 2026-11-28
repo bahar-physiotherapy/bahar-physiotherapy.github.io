@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>پنل مدیریت — فیزیوتراپی بهار</title>
+<style>
+  :root{
+    --bg:#eef7f2; --card:#ffffff; --text:#17332c; --muted:#52706a;
+    --teal-950:#053b37; --teal-800:#0b5a54; --teal-700:#0f766e; --teal-500:#14b8a6;
+    --green-500:#22a06b; --mint:#e6f6ef; --mint-2:#f2fbf6;
+    --border:#d5e9df; --danger:#b42318; --danger-soft:#fef3f2;
+    --warn:#b54708; --warn-soft:#fffaeb; --ok:#027a48; --ok-soft:#ecfdf3;
+    --radius:18px;
+    --shadow:0 12px 32px rgba(5,59,55,.10),0 2px 6px rgba(5,59,55,.06);
+    --shadow-sm:0 4px 14px rgba(5,59,55,.08);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Tahoma,"Segoe UI",Arial,sans-serif;color:var(--text);line-height:1.85;
+    background:
+      radial-gradient(900px 420px at 85% -80px, rgba(20,184,166,.20), rgba(20,184,166,0) 60%),
+      linear-gradient(180deg,#e9f6ef 0%, var(--bg) 320px, #f8fcfa 100%);
+    min-height:100vh}
+  :focus-visible{outline:3px solid var(--teal-500);outline-offset:2px;border-radius:8px}
+  header{position:relative;overflow:hidden;color:#fff;padding:30px 16px 46px;text-align:center;
+    background:
+      radial-gradient(520px 240px at 12% 0%, rgba(255,255,255,.20), rgba(255,255,255,0) 55%),
+      linear-gradient(135deg,var(--teal-950) 0%,var(--teal-800) 45%,var(--teal-700) 75%,var(--green-500) 115%)}
+  header .logo-mark{display:inline-flex;align-items:center;justify-content:center;width:50px;height:50px;border-radius:15px;
+    background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);margin-bottom:8px}
+  header .logo-mark svg{width:29px;height:29px}
+  header h1{margin:0;font-size:1.5rem;text-shadow:0 2px 14px rgba(0,0,0,.22)}
+  header .hero-wave{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:38px;display:block}
+  .wrap{max-width:1020px;margin:-22px auto 0;padding:0 12px 44px;position:relative;z-index:1}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:22px 18px;margin:14px 0;box-shadow:var(--shadow)}
+  .card h2{margin:0 0 12px;font-size:1.15rem;color:var(--teal-800);display:flex;align-items:center;gap:9px}
+  .card h2::before{content:"";width:10px;height:24px;border-radius:6px;background:linear-gradient(180deg,var(--teal-500),var(--green-500));flex:0 0 10px}
+  #panel > section.card:first-child{border-top:7px solid var(--teal-700);background:linear-gradient(180deg,var(--mint-2),#ffffff 150px)}
+  label{display:block;font-weight:bold;margin:12px 0 5px;font-size:.94rem;color:var(--teal-950)}
+  input,select{width:100%;min-height:50px;padding:11px 12px;border:1.5px solid var(--border);border-radius:12px;font-family:inherit;font-size:1rem;background:#fff;color:var(--text);transition:border-color .15s, box-shadow .15s}
+  input:hover,select:hover{border-color:#a9d3c3}
+  input:focus,select:focus{outline:none;border-color:var(--teal-500);box-shadow:0 0 0 4px rgba(20,184,166,.18)}
+  .hint{font-size:.86rem;color:var(--muted)}
+  .btn{display:inline-block;min-height:46px;padding:10px 18px;border:none;border-radius:12px;color:#fff;font-family:inherit;font-size:.96rem;font-weight:bold;cursor:pointer;margin:4px 2px;
+    background:linear-gradient(135deg,var(--teal-700),var(--green-500));box-shadow:0 6px 16px rgba(15,118,110,.25)}
+  .btn:hover{filter:brightness(1.06)}
+  .btn:disabled{opacity:.55;cursor:wait;box-shadow:none}
+  .btn.secondary{background:#fff;color:var(--teal-800);border:1.5px solid var(--teal-700);box-shadow:none}
+  .btn.danger{background:linear-gradient(135deg,#c92a1d,var(--danger));box-shadow:0 6px 16px rgba(180,35,24,.22)}
+  .btn.small{min-height:44px;padding:8px 14px;font-size:.89rem}
+  .btn.block{display:block;width:100%;min-height:52px;padding:13px}
+  .banner{border-radius:14px;padding:12px 14px;margin:12px 0;font-size:.94rem;box-shadow:var(--shadow-sm)}
+  .banner.demo{background:var(--warn-soft);border:1px solid #fedf89;color:var(--warn)}
+  .banner.ok{background:var(--ok-soft);border:1px solid #a6f4c5;color:var(--ok)}
+  .banner.err{background:var(--danger-soft);border:1px solid #fecdca;color:var(--danger)}
+  .banner.info{background:var(--mint);border:1px solid var(--border);color:var(--teal-800)}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+  .tab-btn{border:1.5px solid var(--border);background:#fff;border-radius:999px;padding:9px 18px;min-height:44px;font-family:inherit;font-weight:bold;cursor:pointer;color:var(--text)}
+  .tab-btn:hover{border-color:var(--teal-500)}
+  .tab-btn.active{background:linear-gradient(135deg,var(--teal-700),var(--green-500));color:#fff;border-color:transparent;box-shadow:0 6px 16px rgba(15,118,110,.28)}
+  .appt{border:1px solid var(--border);border-radius:14px;padding:14px;margin:11px 0;background:linear-gradient(180deg,#ffffff,var(--mint-2));box-shadow:var(--shadow-sm)}
+  .appt p{margin:4px 0}
+  .badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 12px;font-size:.84rem;font-weight:bold}
+  .badge::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+  .badge.pending{background:#fff4e0;color:#8a3d00;border:1px solid #fedf89}
+  .badge.confirmed{background:var(--ok-soft);color:#05603a;border:1px solid #a6f4c5}
+  .badge.cancelled{background:var(--danger-soft);color:#912018;border:1px solid #fecdca}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+  @media (max-width:640px){.two-col,.three-col{grid-template-columns:1fr} header h1{font-size:1.25rem}}
+  footer{text-align:center;color:#e7f5ee;font-size:.9rem;padding:24px 16px 32px;background:linear-gradient(135deg,var(--teal-950),var(--teal-800))}
+  footer a{color:#a7f3d0;font-weight:bold}
+  .topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header>
+  <span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 4 13c0-4 3-8 9-9 2-.3 4-.3 6 0 0 2-.2 4-.7 6C17 16 14 20 11 20z"/><path d="M4 21c3-6 7-10 12-12"/></svg></span>
+  <h1>پنل مدیریت — <span id="centerName">فیزیوتراپی بهار</span></h1>
+  <svg class="hero-wave" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0,32 C240,60 480,4 720,22 C960,40 1200,58 1440,26 L1440,60 L0,60 Z" fill="#eef7f2"/></svg>
+</header>
+
+<div class="wrap">
+  <div id="demoBanner" class="banner demo" hidden>
+    <b>حالت نمایشی:</b> رمز پیش‌فرض تست در فایل config.js است (<span dir="ltr">admin123</span>) و باید عوض شود. در حالت واقعی رمز فقط در Script Properties سرور نگهداری و همان‌جا بررسی می‌شود.
+  </div>
+  <div id="globalMsg" class="banner" hidden></div>
+
+  <!-- ورود -->
+  <section class="card" id="loginCard">
+    <h2>ورود مدیر</h2>
+    <label for="password">رمز عبور</label>
+    <input id="password" type="password" autocomplete="current-password" placeholder="رمز پنل مدیریت">
+    <button class="btn block" id="loginBtn" type="button">ورود</button>
+    <p class="hint" id="loginHint"></p>
+  </section>
+
+  <!-- پنل -->
+  <div id="panel" hidden>
+    <section class="card">
+      <h2>تنظیمات نوبت‌دهی (منشی)</h2>
+      <p class="hint" id="bookingState"></p>
+      <div class="three-col">
+        <div>
+          <label for="setDuration">مدت هر نوبت (دقیقه)</label>
+          <input id="setDuration" type="number" min="1" step="1" inputmode="numeric" placeholder="عدد مثبت، مثلاً ۳۰">
+        </div>
+        <div>
+          <label for="setWindow">بازه رزرو (روز آینده)</label>
+          <input id="setWindow" type="number" min="1" step="1" inputmode="numeric" placeholder="عدد مثبت، مثلاً ۷">
+        </div>
+        <div>
+          <label for="setStep">گام شروع نوبت (دقیقه)</label>
+          <input id="setStep" type="number" min="1" step="1" inputmode="numeric" placeholder="عدد مثبت، مثلاً ۱۵">
+        </div>
+      </div>
+      <div class="two-col">
+        <div>
+          <label for="setStart">شروع کار</label>
+          <input id="setStart" type="time">
+        </div>
+        <div>
+          <label for="setEnd">پایان کار</label>
+          <input id="setEnd" type="time">
+        </div>
+      </div>
+      <p class="hint">روزهای کاری: شنبه تا چهارشنبه. پنجشنبه و جمعه تعطیل است. تا وقتی مدت هر نوبت، بازه‌ی رزرو و گام شروع نوبت تنظیم نشود، رزرو بیمار باز نمی‌شود. هیچ مقدار پیش‌فرضی از قبل گذاشته نشده است.</p>
+      <button class="btn block" id="saveSettingsBtn" type="button">ذخیره تنظیمات</button>
+
+      <div id="demoPassBox">
+        <h2 style="margin-top:18px">تغییر رمز (فقط حالت نمایشی)</h2>
+        <label for="newPass">رمز جدید</label>
+        <input id="newPass" type="password" autocomplete="new-password">
+        <button class="btn secondary block" id="changePassBtn" type="button">تغییر رمز نمایشی</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="topbar">
+        <h2 style="margin:0">نوبت‌ها</h2>
+        <div>
+          <button class="btn secondary small" id="refreshBtn" type="button">بارگذاری دوباره</button>
+          <button class="btn secondary small" id="logoutBtn" type="button">خروج</button>
+        </div>
+      </div>
+
+      <label for="search">جستجو با نام، موبایل یا کد ملی</label>
+      <input id="search" type="text" placeholder="بخشی از نام، شماره یا کد ملی را بنویسید">
+
+      <div class="tabs" id="filterTabs">
+        <button type="button" class="tab-btn active" data-filter="pending">در انتظار تأیید</button>
+        <button type="button" class="tab-btn" data-filter="confirmed">تأییدشده</button>
+        <button type="button" class="tab-btn" data-filter="cancelled">لغوشده</button>
+        <button type="button" class="tab-btn" data-filter="all">همه</button>
+      </div>
+      <div id="apptList"><p class="hint">در حال بارگذاری…</p></div>
+    </section>
+
+    <section class="card">
+      <h2>بستن روز یا ساعت (تعطیلی/مرخصی)</h2>
+      <div class="three-col">
+        <div>
+          <label for="blockDate">تاریخ</label>
+          <input id="blockDate" type="date">
+        </div>
+        <div>
+          <label for="blockStart">از ساعت</label>
+          <input id="blockStart" type="time" value="16:00">
+        </div>
+        <div>
+          <label for="blockEnd">تا ساعت</label>
+          <input id="blockEnd" type="time" value="21:00">
+        </div>
+      </div>
+      <label for="blockReason">دلیل (اختیاری)</label>
+      <input id="blockReason" type="text" placeholder="مثال: تعطیل رسمی">
+      <button class="btn block" id="blockBtn" type="button">بستن این بازه</button>
+      <h2 style="margin-top:18px">بازه‌های بسته‌شده</h2>
+      <div id="blockedList"><p class="hint">موردی نیست.</p></div>
+    </section>
+  </div>
+</div>
+
+<footer>
+  <p><a href="index.html">بازگشت به صفحه نوبت‌دهی</a></p>
+</footer>
+
+<script src="config.js"></script>
+<script>
+(function(){
+"use strict";
+var CFG = window.PHYSIO_CONFIG || {};
+var API_URL = (CFG.APPS_SCRIPT_URL || "").trim();
+var DEMO = !API_URL;
+var LS_APPT = "physio_demo_appointments";
+var LS_BLOCKED = "physio_demo_blocked";
+var LS_SETTINGS = "physio_demo_settings";
+var LS_DEMO_PASS = "physio_demo_admin_password";
+
+var adminPassword = "";
+var appointments = [];
+var blocked = [];
+var settings = loadSettings();
+var currentFilter = "pending";
+
+function $(id){ return document.getElementById(id); }
+function toEnDigits(s){
+  return String(s||"").replace(/[۰-۹]/g, function(d){ return "۰۱۲۳۴۵۶۷۸۹".indexOf(d); })
+                      .replace(/[٠-٩]/g, function(d){ return "٠١٢٣٤٥٦٧٨٩".indexOf(d); });
+}
+function toFaDigits(s){ return String(s||"").replace(/[0-9]/g, function(d){ return "۰۱۲۳۴۵۶۷۸۹"[+d]; }); }
+function pad2(n){ return (n<10?"0":"")+n; }
+function parseIso(iso){ var p=String(iso||"").split("-"); return new Date(+p[0], (+p[1]||1)-1, +p[2]||1); }
+function esc(s){ return String(s||"").replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function positiveNum(v){
+  if (v === null || v === undefined || v === "") return null;
+  var n = Number(toEnDigits(String(v)));
+  return (isFinite(n) && n > 0) ? n : null;
+}
+
+var FA_WEEKDAYS = ["یکشنبه","دوشنبه","سه‌شنبه","چهارشنبه","پنجشنبه","جمعه","شنبه"];
+var FA_MONTHS = ["فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند"];
+function gregorianToJalali(gy, gm, gd){
+  var g_d_m = [0,31,59,90,120,151,181,212,243,273,304,334];
+  var gy2 = (gm > 2) ? (gy + 1) : gy;
+  var days = 355666 + (365 * gy) + Math.floor((gy2 + 3) / 4) - Math.floor((gy2 + 99) / 100) + Math.floor((gy2 + 399) / 400) + gd + g_d_m[gm - 1];
+  var jy = -1595 + (33 * Math.floor(days / 12053));
+  days %= 12053;
+  jy += 4 * Math.floor(days / 1461);
+  days %= 1461;
+  if (days > 365) { jy += Math.floor((days - 1) / 365); days = (days - 1) % 365; }
+  var jm, jd;
+  if (days < 186) { jm = 1 + Math.floor(days / 31); jd = 1 + (days % 31); }
+  else { jm = 7 + Math.floor((days - 186) / 30); jd = 1 + ((days - 186) % 30); }
+  return { jy: jy, jm: jm, jd: jd };
+}
+function jalaliLabel(dateObj){
+  var j = gregorianToJalali(dateObj.getFullYear(), dateObj.getMonth()+1, dateObj.getDate());
+  return FA_WEEKDAYS[dateObj.getDay()] + " " + toFaDigits(j.jd) + " " + FA_MONTHS[j.jm-1] + " " + toFaDigits(j.jy);
+}
+
+function loadSettings(){
+  var def = (CFG.DEFAULT_SETTINGS || {workStart:"16:00",workEnd:"21:00",durationMinutes:null,windowDays:null,startStepMinutes:null,workDays:[6,0,1,2,3]});
+  if (!DEMO) return def;
+  try {
+    var raw = localStorage.getItem(LS_SETTINGS);
+    if (raw) return Object.assign({}, def, JSON.parse(raw));
+  } catch(e){}
+  return def;
+}
+function bookingOpen(){
+  return positiveNum(settings.durationMinutes) !== null &&
+         positiveNum(settings.windowDays) !== null &&
+         positiveNum(settings.startStepMinutes) !== null;
+}
+function demoLoad(key){ try { return JSON.parse(localStorage.getItem(key) || "[]"); } catch(e){ return []; } }
+function demoSave(key, val){ localStorage.setItem(key, JSON.stringify(val)); }
+function demoPassword(){
+  return localStorage.getItem(LS_DEMO_PASS) || (CFG.DEMO_ADMIN_PASSWORD || "admin123");
+}
+
+function apiCall(payload){
+  return fetch(API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(payload)
+  }).then(function(r){ return r.json(); });
+}
+
+function showMsg(text, kind){
+  var el = $("globalMsg");
+  el.className = "banner " + (kind || "info");
+  el.textContent = text;
+  el.hidden = !text;
+}
+
+// ---------- ورود ----------
+$("loginBtn").addEventListener("click", function(){
+  showMsg("", "info");
+  var pass = $("password").value;
+  if (!pass){ showMsg("رمز را وارد کنید.", "err"); return; }
+  if (DEMO){
+    if (pass !== demoPassword()){ showMsg("رمز اشتباه است.", "err"); return; }
+    adminPassword = pass;
+    enterPanel();
+    return;
+  }
+  var btn = $("loginBtn"); btn.disabled = true;
+  apiCall({ action: "adminList", password: pass }).then(function(res){
+    btn.disabled = false;
+    if (!res || !res.ok){ showMsg("رمز اشتباه است یا سرور پاسخ نداد.", "err"); return; }
+    adminPassword = pass;
+    applyServerData(res);
+    enterPanel();
+  }).catch(function(){
+    btn.disabled = false;
+    showMsg("خطا در ارتباط با سرور.", "err");
+  });
+});
+$("password").addEventListener("keydown", function(e){ if (e.key === "Enter") $("loginBtn").click(); });
+
+$("logoutBtn").addEventListener("click", function(){
+  adminPassword = "";
+  $("panel").hidden = true;
+  $("loginCard").hidden = false;
+  $("password").value = "";
+  showMsg("خارج شدید.", "info");
+});
+
+function enterPanel(){
+  $("loginCard").hidden = true;
+  $("panel").hidden = false;
+  fillSettingsForm();
+  if (DEMO) loadDemoData();
+  renderAll();
+}
+function applyServerData(res){
+  appointments = res.appointments || [];
+  blocked = res.blocked || [];
+  if (res.settings) settings = Object.assign({}, settings, res.settings);
+}
+function loadDemoData(){
+  appointments = demoLoad(LS_APPT);
+  blocked = demoLoad(LS_BLOCKED);
+  settings = loadSettings();
+}
+
+$("refreshBtn").addEventListener("click", function(){
+  if (DEMO){ loadDemoData(); fillSettingsForm(); renderAll(); showMsg("بارگذاری شد.", "ok"); return; }
+  apiCall({ action: "adminList", password: adminPassword }).then(function(res){
+    if (!res || !res.ok){ showMsg("بارگذاری انجام نشد.", "err"); return; }
+    applyServerData(res); fillSettingsForm(); renderAll();
+    showMsg("بارگذاری شد.", "ok");
+  }).catch(function(){ showMsg("خطا در ارتباط با سرور.", "err"); });
+});
+
+// ---------- فهرست نوبت‌ها ----------
+$("filterTabs").addEventListener("click", function(e){
+  var btn = e.target.closest ? e.target.closest("[data-filter]") : null;
+  if (!btn) return;
+  currentFilter = btn.getAttribute("data-filter");
+  Array.prototype.forEach.call($("filterTabs").children, function(c){ c.classList.remove("active"); });
+  btn.classList.add("active");
+  renderAppointments();
+});
+$("search").addEventListener("input", renderAppointments);
+
+function statusBadge(status){
+  if (status === "تأییدشده") return "<span class='badge confirmed'>تأییدشده</span>";
+  if (status === "لغوشده") return "<span class='badge cancelled'>لغوشده</span>";
+  return "<span class='badge pending'>در انتظار تأیید</span>";
+}
+function matchesFilter(a){
+  if (currentFilter === "pending") return a.status === "در انتظار تأیید";
+  if (currentFilter === "confirmed") return a.status === "تأییدشده";
+  if (currentFilter === "cancelled") return a.status === "لغوشده";
+  return true;
+}
+function apptStart(a){ return a.startTime || a.time || ""; }
+function apptEnd(a){ return a.endTime || ""; }
+function renderAppointments(){
+  var box = $("apptList");
+  var q = toEnDigits($("search").value.trim());
+  var list = appointments.filter(matchesFilter).filter(function(a){
+    if (!q) return true;
+    return (a.fullName || "").indexOf(q) !== -1 ||
+           toEnDigits(a.mobile || "").indexOf(q) !== -1 ||
+           toEnDigits(a.nationalId || "").indexOf(q) !== -1;
+  });
+  list.sort(function(x, y){ return (x.date + apptStart(x)).localeCompare(y.date + apptStart(y)); });
+  if (!list.length){ box.innerHTML = "<p class='hint'>نوبتی در این بخش نیست.</p>"; return; }
+  box.innerHTML = "";
+  list.forEach(function(a){
+    var d = parseIso(a.date);
+    var div = document.createElement("div");
+    div.className = "appt";
+    var timeTxt = "از " + toFaDigits(apptStart(a)) + (apptEnd(a) ? " تا " + toFaDigits(apptEnd(a)) : "");
+    var html =
+      "<p>" + statusBadge(a.status) + " <b>" + esc(a.fullName) + "</b> — " + esc(a.service) + "</p>" +
+      "<p>زمان: " + esc(jalaliLabel(d)) + " — " + esc(timeTxt) + (a.durationMinutes ? " (" + esc(toFaDigits(a.durationMinutes)) + " دقیقه)" : "") + "</p>" +
+      "<p>موبایل: <span dir='ltr'>" + esc(a.mobile) + "</span> | کد ملی: <span dir='ltr'>" + esc(a.nationalId) + "</span></p>" +
+      "<p>بیمه پایه: " + esc(a.basicInsurance || "—") + (a.supplementaryInsurance ? " | بیمه تکمیلی: " + esc(a.supplementaryInsurance) : "") + "</p>" +
+      (a.referralCode ? "<p>کد رهگیری: " + esc(a.referralCode) + "</p>" : "") +
+      "<p class='hint'>کد پیگیری: <span dir='ltr'>" + esc(a.trackingCode) + "</span></p>";
+    div.innerHTML = html;
+    if (a.status === "در انتظار تأیید"){
+      var cBtn = document.createElement("button");
+      cBtn.type = "button"; cBtn.className = "btn small"; cBtn.textContent = "تأیید نوبت";
+      cBtn.addEventListener("click", function(){ changeStatus(a.trackingCode, "تأییدشده"); });
+      div.appendChild(cBtn);
+    }
+    if (a.status !== "لغوشده"){
+      var xBtn = document.createElement("button");
+      xBtn.type = "button"; xBtn.className = "btn danger small"; xBtn.textContent = "لغو نوبت";
+      xBtn.addEventListener("click", function(){
+        if (window.confirm("این نوبت لغو شود؟")) changeStatus(a.trackingCode, "لغوشده");
+      });
+      div.appendChild(xBtn);
+    }
+    box.appendChild(div);
+  });
+}
+
+function changeStatus(code, newStatus){
+  if (DEMO){
+    appointments.forEach(function(a){ if (a.trackingCode === code) a.status = newStatus; });
+    demoSave(LS_APPT, appointments);
+    renderAppointments();
+    showMsg("انجام شد.", "ok");
+    return;
+  }
+  var action = (newStatus === "تأییدشده") ? "adminConfirm" : "adminCancel";
+  apiCall({ action: action, password: adminPassword, trackingCode: code }).then(function(res){
+    if (!res || !res.ok){ showMsg((res && res.error) || "انجام نشد.", "err"); return; }
+    appointments.forEach(function(a){ if (a.trackingCode === code) a.status = newStatus; });
+    renderAppointments();
+    showMsg("انجام شد.", "ok");
+  }).catch(function(){ showMsg("خطا در ارتباط با سرور.", "err"); });
+}
+
+// ---------- بستن بازه ----------
+function renderBlocked(){
+  var box = $("blockedList");
+  if (!blocked.length){ box.innerHTML = "<p class='hint'>موردی نیست.</p>"; return; }
+  box.innerHTML = "";
+  blocked.slice().sort(function(x,y){ return (x.date + x.start).localeCompare(y.date + y.start); }).forEach(function(b){
+    var d = parseIso(b.date);
+    var div = document.createElement("div");
+    div.className = "appt";
+    div.innerHTML = "<p><b>" + esc(jalaliLabel(d)) + "</b> — " + esc(toFaDigits(b.start)) + " تا " + esc(toFaDigits(b.end)) +
+      (b.reason ? " (" + esc(b.reason) + ")" : "") + "</p>";
+    var del = document.createElement("button");
+    del.type = "button"; del.className = "btn secondary small"; del.textContent = "باز کردن این بازه";
+    del.addEventListener("click", function(){ removeBlock(b); });
+    div.appendChild(del);
+    box.appendChild(div);
+  });
+}
+
+$("blockBtn").addEventListener("click", function(){
+  var date = $("blockDate").value, start = $("blockStart").value, end = $("blockEnd").value;
+  var reason = $("blockReason").value.trim();
+  if (!date || !start || !end || end <= start){ showMsg("تاریخ و بازه ساعت معتبر وارد کنید.", "err"); return; }
+  var item = { date: date, start: start, end: end, reason: reason };
+  if (DEMO){
+    blocked.push(item);
+    demoSave(LS_BLOCKED, blocked);
+    renderBlocked();
+    showMsg("بازه بسته شد.", "ok");
+    return;
+  }
+  apiCall(Object.assign({ action: "block", password: adminPassword }, item)).then(function(res){
+    if (!res || !res.ok){ showMsg((res && res.error) || "انجام نشد.", "err"); return; }
+    blocked.push(item);
+    renderBlocked();
+    showMsg("بازه بسته شد.", "ok");
+  }).catch(function(){ showMsg("خطا در ارتباط با سرور.", "err"); });
+});
+
+function removeBlock(item){
+  if (DEMO){
+    blocked = blocked.filter(function(b){
+      return !(b.date === item.date && b.start === item.start && b.end === item.end);
+    });
+    demoSave(LS_BLOCKED, blocked);
+    renderBlocked();
+    showMsg("بازه باز شد.", "ok");
+    return;
+  }
+  apiCall(Object.assign({ action: "unblock", password: adminPassword }, item)).then(function(res){
+    if (!res || !res.ok){ showMsg((res && res.error) || "انجام نشد.", "err"); return; }
+    blocked = blocked.filter(function(b){
+      return !(b.date === item.date && b.start === item.start && b.end === item.end);
+    });
+    renderBlocked();
+    showMsg("بازه باز شد.", "ok");
+  }).catch(function(){ showMsg("خطا در ارتباط با سرور.", "err"); });
+}
+
+// ---------- تنظیمات منشی ----------
+function fillSettingsForm(){
+  $("setStart").value = settings.workStart || "16:00";
+  $("setEnd").value = settings.workEnd || "21:00";
+  $("setDuration").value = (positiveNum(settings.durationMinutes) === null ? "" : settings.durationMinutes);
+  $("setWindow").value = (positiveNum(settings.windowDays) === null ? "" : settings.windowDays);
+  $("setStep").value = (positiveNum(settings.startStepMinutes) === null ? "" : settings.startStepMinutes);
+  $("bookingState").textContent = bookingOpen()
+    ? "رزرو بیمار باز است: مدت هر نوبت " + toFaDigits(settings.durationMinutes) + " دقیقه، بازه‌ی رزرو " + toFaDigits(settings.windowDays) + " روز، گام شروع " + toFaDigits(settings.startStepMinutes) + " دقیقه."
+    : "رزرو بیمار هنوز باز نشده است؛ هر سه عدد «مدت هر نوبت»، «بازه رزرو» و «گام شروع نوبت» را تنظیم و ذخیره کنید.";
+}
+$("saveSettingsBtn").addEventListener("click", function(){
+  var duration = positiveNum($("setDuration").value);
+  var windowDays = positiveNum($("setWindow").value);
+  var step = positiveNum($("setStep").value);
+  var next = {
+    workStart: $("setStart").value || "16:00",
+    workEnd: $("setEnd").value || "21:00",
+    durationMinutes: duration,
+    windowDays: windowDays,
+    startStepMinutes: step,
+    workDays: settings.workDays || [6,0,1,2,3]
+  };
+  if (next.workEnd <= next.workStart){ showMsg("ساعت پایان باید بعد از ساعت شروع باشد.", "err"); return; }
+  if (duration === null || windowDays === null || step === null){
+    showMsg("هر سه عدد مدت هر نوبت، بازه رزرو و گام شروع نوبت باید عدد مثبت باشد.", "err");
+    return;
+  }
+  if (DEMO){
+    settings = next;
+    localStorage.setItem(LS_SETTINGS, JSON.stringify(next));
+    fillSettingsForm();
+    showMsg("تنظیمات در حالت نمایشی ذخیره شد.", "ok");
+    return;
+  }
+  apiCall({ action: "adminSettings", password: adminPassword, settings: next }).then(function(res){
+    if (!res || !res.ok){ showMsg((res && res.error) || "ذخیره نشد.", "err"); return; }
+    settings = next;
+    fillSettingsForm();
+    showMsg("تنظیمات ذخیره شد.", "ok");
+  }).catch(function(){ showMsg("خطا در ارتباط با سرور.", "err"); });
+});
+
+$("changePassBtn").addEventListener("click", function(){
+  var np = $("newPass").value;
+  if (!DEMO){ showMsg("در حالت واقعی رمز از Script Properties تغییر می‌کند.", "info"); return; }
+  if (!np || np.length < 6){ showMsg("رمز جدید دست‌کم ۶ نویسه باشد.", "err"); return; }
+  localStorage.setItem(LS_DEMO_PASS, np);
+  adminPassword = np;
+  $("newPass").value = "";
+  showMsg("رمز نمایشی عوض شد.", "ok");
+});
+
+function renderAll(){ renderAppointments(); renderBlocked(); }
+
+// ---------- شروع ----------
+$("centerName").textContent = CFG.CENTER_NAME || "فیزیوتراپی بهار";
+if (DEMO){
+  $("demoBanner").hidden = false;
+  $("loginHint").textContent = "حالت نمایشی: رمز پیش‌فرض تست admin123 است؛ بعد از ورود حتماً عوضش کنید.";
+} else {
+  $("loginHint").textContent = "رمز در سرور بررسی می‌شود.";
+  $("demoPassBox").hidden = true;
+}
+var today = new Date();
+$("blockDate").value = today.getFullYear() + "-" + pad2(today.getMonth()+1) + "-" + pad2(today.getDate());
+})();
+</script>
+</body>
+</html>
