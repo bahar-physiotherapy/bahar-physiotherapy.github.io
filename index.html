@@ -198,6 +198,10 @@
 
     <label for="referralCode">کد رهگیری نسخه/ارجاع (اختیاری)</label>
     <input id="referralCode" type="text" placeholder="اگر کد رهگیری دارید وارد کنید">
+    <label class="check-row" style="display:flex;align-items:center;gap:8px;margin-top:6px;cursor:pointer">
+      <input id="paperPrescription" type="checkbox" style="width:auto">
+      <span>نسخه کاغذی دارم (کد رهگیری ندارم)</span>
+    </label>
 
     <button class="btn" id="bookBtn" type="button">ثبت درخواست نوبت</button>
     <div id="bookResult"></div>
@@ -397,6 +401,11 @@ function initStatic(){
   (CFG.SUPPLEMENTARY_INSURANCES || []).forEach(function(s){
     var o = document.createElement("option"); o.value = s; o.textContent = s; sup.appendChild(o);
   });
+  $("paperPrescription").addEventListener("change", function(){
+    var code = $("referralCode");
+    code.disabled = this.checked;
+    if (this.checked) code.value = "";
+  });
   if (DEMO) $("demoBanner").hidden = false;
   applyBookingOpenState();
 }
@@ -544,7 +553,7 @@ function collectForm(){
     mobile: normalizeMobile($("mobile").value),
     basicInsurance: $("basicInsurance").value,
     supplementaryInsurance: $("suppInsurance").value.trim(),
-    referralCode: $("referralCode").value.trim()
+    referralCode: $("paperPrescription").checked ? "نسخه کاغذی" : $("referralCode").value.trim()
   };
 }
 
