@@ -55,6 +55,12 @@
   .chip:nth-child(5)::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%230f766e'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M7%208v8M17%208v8M4%2010v4M20%2010v4M7%2012h10'/%3E%3C/svg%3E")}
   .chip:nth-child(6)::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%230f766e'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M19%205L9%2015'/%3E%3Cpath%20d='M19%205l-1%204-3-3z'/%3E%3Ccircle%20cx='7'%20cy='17'%20r='2'/%3E%3Cpath%20d='M5%2021c2-1%204-1%206%200'/%3E%3C/svg%3E")}
   .chip:nth-child(7)::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%230f766e'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M7%2011V6a1.5%201.5%200%200%201%203%200v4'/%3E%3Cpath%20d='M10%2010V5a1.5%201.5%200%200%201%203%200v5'/%3E%3Cpath%20d='M13%2010V6a1.5%201.5%200%200%201%203%200v6'/%3E%3Cpath%20d='M7%2011c0%205%202%209%206%209s5-2%205-6v-3'/%3E%3C/svg%3E")}
+  .chip:nth-child(8)::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%230f766e'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M12%205v14M5%2012h14'/%3E%3C/svg%3E")}
+  .service-checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:9px;margin-top:9px}
+  .service-check{display:flex;align-items:center;gap:9px;padding:11px 12px;border-radius:12px;border:1px solid var(--border);background:#fff;font-weight:bold;color:var(--teal-950);cursor:pointer}
+  .service-check input{width:19px;height:19px;accent-color:var(--teal-700);flex:0 0 19px}
+  .service-check:has(input:checked){border-color:var(--teal-700);background:var(--mint)}
+  .service-check:has(input:disabled){opacity:.45;cursor:not-allowed}
   .steps{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:14px 0 4px;padding:12px;border-radius:14px;background:var(--mint);border:1px solid var(--border)}
   .step{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--border);border-radius:999px;padding:5px 12px 5px 8px;font-size:.9rem;font-weight:bold;color:var(--teal-800)}
   .step b{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;color:#fff;font-size:.82rem;
@@ -148,8 +154,9 @@
 
     <div class="steps" aria-hidden="true"><span class="step"><b>۱</b> انتخاب خدمت</span><span class="step-arrow">←</span><span class="step"><b>۲</b> روز و ساعت</span><span class="step-arrow">←</span><span class="step"><b>۳</b> اطلاعات بیمار</span><span class="step-arrow">←</span><span class="step"><b>۴</b> کد پیگیری</span></div>
 
-    <label for="service">خدمت <span class="req">*</span></label>
-    <select id="service"></select>
+    <label>خدمت <span class="req">*</span> <span class="hint">(حداکثر دو خدمت را می‌توانید انتخاب کنید)</span></label>
+    <div class="service-checks" id="serviceChecks"></div>
+    <div class="field-error" id="errService">لطفاً دست‌کم یک خدمت انتخاب کنید (حداکثر دو خدمت).</div>
     <div class="duration-box" id="durationBox" hidden></div>
 
     <label>روز نوبت <span class="req">*</span></label>
@@ -371,9 +378,13 @@ function initStatic(){
   (CFG.SERVICES || []).forEach(function(s){
     var sp = document.createElement("span"); sp.className = "chip"; sp.textContent = s; chips.appendChild(sp);
   });
-  var svc = $("service"); svc.innerHTML = "";
+  var svcBox = $("serviceChecks"); svcBox.innerHTML = "";
   (CFG.SERVICES || []).forEach(function(s){
-    var o = document.createElement("option"); o.value = s; o.textContent = s; svc.appendChild(o);
+    var lab = document.createElement("label"); lab.className = "service-check";
+    var cb = document.createElement("input"); cb.type = "checkbox"; cb.name = "serviceCheck"; cb.value = s;
+    cb.addEventListener("change", enforceServiceLimit);
+    var tx = document.createElement("span"); tx.textContent = s;
+    lab.appendChild(cb); lab.appendChild(tx); svcBox.appendChild(lab);
   });
   var ins = $("basicInsurance"); ins.innerHTML = "";
   (CFG.BASIC_INSURANCES || []).forEach(function(s){
@@ -494,8 +505,20 @@ function loadSlots(iso){
 // ---------- ثبت نوبت ----------
 function setErr(id, show){ $(id).style.display = show ? "block" : "none"; return !show; }
 
+function selectedServices(){
+  return Array.prototype.slice.call(document.querySelectorAll("input[name=serviceCheck]:checked")).map(function(cb){ return cb.value; });
+}
+function enforceServiceLimit(){
+  var boxes = document.querySelectorAll("input[name=serviceCheck]");
+  var count = selectedServices().length;
+  boxes.forEach(function(cb){ cb.disabled = (!cb.checked && count >= 2); });
+  if (count >= 1 && count <= 2) setErr("errService", false);
+}
+
 function validateForm(){
   var ok = true;
+  var svcCount = selectedServices().length;
+  ok = setErr("errService", svcCount < 1 || svcCount > 2) && ok;
   ok = setErr("errDate", !selectedDate) && ok;
   ok = setErr("errTime", !selectedStart) && ok;
   ok = setErr("errName", $("fullName").value.trim().length < 3) && ok;
@@ -506,7 +529,7 @@ function validateForm(){
 
 function collectForm(){
   return {
-    service: $("service").value,
+    service: selectedServices().join(" + "),
     date: selectedDate,
     startTime: selectedStart,
     fullName: $("fullName").value.trim(),
