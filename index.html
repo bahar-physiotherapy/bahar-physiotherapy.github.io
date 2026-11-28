@@ -144,6 +144,7 @@
     <h2>درباره مرکز</h2>
     <p class="info-line"><b>آدرس:</b> <span id="addrText"></span></p>
     <p class="info-line"><b>تلفن:</b> <a id="phoneLink" href="#" dir="ltr"></a></p>
+    <p class="info-line"><b>اینستاگرام:</b> <a id="instaLink" href="#" target="_blank" rel="noopener" dir="ltr"></a></p>
     <p class="info-line"><b>ساعات کاری:</b> <span id="hoursText">شنبه تا چهارشنبه، ۱۶:۰۰ تا ۲۱:۰۰</span></p>
     <p style="margin:8px 0 2px"><b>خدمات:</b></p>
     <div class="chips" id="serviceChips"></div>
@@ -220,6 +221,7 @@
 
 <footer>
   <p><span id="footerCenter"></span> — نوبت‌دهی آنلاین</p>
+  <p><a id="footerInsta" href="#" target="_blank" rel="noopener">صفحه اینستاگرام مرکز</a></p>
   <p><a href="admin.html">ورود به پنل مدیریت</a></p>
 </footer>
 
@@ -377,6 +379,8 @@ function initStatic(){
   $("centerMeta").textContent = (CFG.ADDRESS || "") + " — " + (CFG.PHONE || "");
   $("addrText").textContent = CFG.ADDRESS || "";
   var ph = $("phoneLink"); ph.textContent = CFG.PHONE || ""; ph.href = "tel:" + (CFG.PHONE || "");
+  var ig = $("instaLink"); ig.textContent = "@" + (CFG.INSTAGRAM || ""); ig.href = "https://instagram.com/" + (CFG.INSTAGRAM || "");
+  $("footerInsta").href = "https://instagram.com/" + (CFG.INSTAGRAM || "");
   $("footerCenter").textContent = CFG.CENTER_NAME || "";
   $("hoursText").textContent = "شنبه تا چهارشنبه، " + toFaDigits(settings.workStart) + " تا " + toFaDigits(settings.workEnd);
   var svcNotes = CFG.SERVICE_NOTES || {};

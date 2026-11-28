@@ -11,6 +11,8 @@ window.PHYSIO_CONFIG = {
   ADDRESS: "بلوار سپاه، خ همایونفر شمالی",
   PHONE: "09937256507",
 
+  INSTAGRAM: "bahaarr_clinic",
+
   // خدمات مرکز
   SERVICES: [
     "فیزیوتراپی یک اندام",
