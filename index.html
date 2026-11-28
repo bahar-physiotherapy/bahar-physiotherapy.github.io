@@ -56,6 +56,7 @@
   .chip:nth-child(6)::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%230f766e'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M19%205L9%2015'/%3E%3Cpath%20d='M19%205l-1%204-3-3z'/%3E%3Ccircle%20cx='7'%20cy='17'%20r='2'/%3E%3Cpath%20d='M5%2021c2-1%204-1%206%200'/%3E%3C/svg%3E")}
   .chip:nth-child(7)::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%230f766e'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M7%2011V6a1.5%201.5%200%200%201%203%200v4'/%3E%3Cpath%20d='M10%2010V5a1.5%201.5%200%200%201%203%200v5'/%3E%3Cpath%20d='M13%2010V6a1.5%201.5%200%200%201%203%200v6'/%3E%3Cpath%20d='M7%2011c0%205%202%209%206%209s5-2%205-6v-3'/%3E%3C/svg%3E")}
   .chip:nth-child(8)::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%230f766e'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M12%205v14M5%2012h14'/%3E%3C/svg%3E")}
+  .chip:nth-child(9)::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%230f766e'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Ccircle%20cx='12'%20cy='12'%20r='3'/%3E%3Cpath%20d='M12%202v4M12%2018v4M2%2012h4M18%2012h4'/%3E%3C/svg%3E")}
   .service-checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:9px;margin-top:9px}
   .service-check{display:flex;align-items:center;gap:9px;padding:11px 12px;border-radius:12px;border:1px solid var(--border);background:#fff;font-weight:bold;color:var(--teal-950);cursor:pointer}
   .service-check input{width:19px;height:19px;accent-color:var(--teal-700);flex:0 0 19px}
@@ -191,7 +192,7 @@
       </div>
       <div>
         <label for="suppInsurance">بیمه تکمیلی (اختیاری)</label>
-        <input id="suppInsurance" type="text" placeholder="نام بیمه تکمیلی، اگر دارید">
+        <select id="suppInsurance"></select>
       </div>
     </div>
 
@@ -374,21 +375,27 @@ function initStatic(){
   var ph = $("phoneLink"); ph.textContent = CFG.PHONE || ""; ph.href = "tel:" + (CFG.PHONE || "");
   $("footerCenter").textContent = CFG.CENTER_NAME || "";
   $("hoursText").textContent = "شنبه تا چهارشنبه، " + toFaDigits(settings.workStart) + " تا " + toFaDigits(settings.workEnd);
+  var svcNotes = CFG.SERVICE_NOTES || {};
+  function serviceLabel(s){ return svcNotes[s] ? s + " (" + svcNotes[s] + ")" : s; }
   var chips = $("serviceChips"); chips.innerHTML = "";
   (CFG.SERVICES || []).forEach(function(s){
-    var sp = document.createElement("span"); sp.className = "chip"; sp.textContent = s; chips.appendChild(sp);
+    var sp = document.createElement("span"); sp.className = "chip"; sp.textContent = serviceLabel(s); chips.appendChild(sp);
   });
   var svcBox = $("serviceChecks"); svcBox.innerHTML = "";
   (CFG.SERVICES || []).forEach(function(s){
     var lab = document.createElement("label"); lab.className = "service-check";
     var cb = document.createElement("input"); cb.type = "checkbox"; cb.name = "serviceCheck"; cb.value = s;
     cb.addEventListener("change", enforceServiceLimit);
-    var tx = document.createElement("span"); tx.textContent = s;
+    var tx = document.createElement("span"); tx.textContent = serviceLabel(s);
     lab.appendChild(cb); lab.appendChild(tx); svcBox.appendChild(lab);
   });
-  var ins = $("basicInsurance"); ins.innerHTML = "";
+  var ins = $("basicInsurance"); ins.innerHTML = '<option value="">— انتخاب کنید —</option>';
   (CFG.BASIC_INSURANCES || []).forEach(function(s){
     var o = document.createElement("option"); o.value = s; o.textContent = s; ins.appendChild(o);
+  });
+  var sup = $("suppInsurance"); sup.innerHTML = '<option value="">— ندارم / انتخاب کنید —</option>';
+  (CFG.SUPPLEMENTARY_INSURANCES || []).forEach(function(s){
+    var o = document.createElement("option"); o.value = s; o.textContent = s; sup.appendChild(o);
   });
   if (DEMO) $("demoBanner").hidden = false;
   applyBookingOpenState();
